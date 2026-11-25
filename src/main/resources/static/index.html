@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RutaSur · Servicio Express de Encomiendas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=4">
+</head>
+<body>
+    <!-- ====================================================================
+         BARRA DE NAVEGACIÓN SUPERIOR (Estilo Landing Express)
+    ==================================================================== -->
+    <header class="app-header">
+        <div class="header-inner">
+            <a href="#inicio" class="header-brand" id="brand-home">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="7" width="15" height="12" rx="2.5" fill="url(#brandGrad)"/>
+                        <path d="M17 11H21.8L25 14.8V19H17V11Z" fill="#FB8500"/>
+                        <path d="M18.5 12.5H21.2L23.2 14.8H18.5V12.5Z" fill="#2EC4B6"/>
+                        <circle cx="8" cy="20" r="2.6" fill="#1D3557"/>
+                        <circle cx="21" cy="20" r="2.6" fill="#1D3557"/>
+                        <defs>
+                            <linearGradient id="brandGrad" x1="2" y1="7" x2="17" y2="19" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#FFD34E"/>
+                                <stop offset="1" stop-color="#FFB703"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <strong>RUTASUR</strong>
+                    <small>Express Encomiendas</small>
+                </span>
+            </a>
+
+            <!-- Navegación principal (5 páginas públicas + pestañas por rol) -->
+            <nav class="main-nav" aria-label="Navegación principal">
+                <button type="button" class="nav-tab active" data-view="vista-inicio">Inicio</button>
+                <button type="button" class="nav-tab" data-view="vista-rastrea">Rastrea</button>
+                <button type="button" class="nav-tab" data-view="vista-agencias">Agencias</button>
+                <button type="button" class="nav-tab" data-view="vista-tarifario">Tarifario</button>
+                <button type="button" class="nav-tab" data-view="vista-contacto">Contacto</button>
+
+                <!-- Pestañas visibles solo al iniciar sesión según rol -->
+                <button type="button" class="nav-tab nav-tab-role hidden" id="tab-cliente" data-view="vista-cliente">
+                    Mis Envíos
+                </button>
+                <button type="button" class="nav-tab nav-tab-role hidden" id="tab-admin" data-view="vista-admin">
+                    Panel Admin
+                </button>
+                <button type="button" class="nav-tab nav-tab-role hidden" id="tab-auditoria" data-view="vista-auditoria">
+                    Auditoría
+                </button>
+            </nav>
+
+            <!-- Botones de cuenta (Visitante vs Sesión iniciada) -->
+            <div class="header-auth">
+                <div id="auth-guest-actions" class="auth-actions">
+                    <button type="button" id="btn-open-registro" class="btn btn-cta-outline btn-sm">Registrarse</button>
+                    <button type="button" id="btn-open-login" class="btn btn-cta btn-sm">Iniciar sesión</button>
+                </div>
+                <div id="auth-user-actions" class="auth-actions hidden">
+                    <div class="user-chip">
+                        <span class="user-role-dot" id="user-role-dot"></span>
+                        <span id="user-chip-name">Usuario</span>
+                        <span class="user-chip-role" id="user-chip-role">Cliente</span>
+                    </div>
+                    <button type="button" id="btn-logout" class="btn btn-outline btn-sm">Salir</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <main class="app-main" id="top">
+        <!-- ================================================================
+             PÁGINA 1: INICIO (LANDING PAGE)
+        ================================================================ -->
+        <section id="vista-inicio" class="view-section active">
+            <div class="hero-card">
+                <div class="hero-grid">
+                    <div class="hero-content">
+                        <h1 class="hero-title">
+                            <span class="title-light">Servicio Express</span>
+                            <span class="title-bold">de Encomiendas</span>
+                        </h1>
+                        <p class="hero-description">
+                            Enviamos tus paquetes y documentos de forma rápida, segura y trazable entre
+                            Ica, Lima y Arequipa. Crea tu cuenta para gestionar tus envíos o rastrea tu encomienda al instante.
+                        </p>
+                        <div class="hero-actions" id="hero-actions-guest">
+                            <button type="button" id="btn-hero-registro" class="btn btn-cta">
+                                Crear Cuenta
+                                <span class="btn-arrow" aria-hidden="true">→</span>
+                            </button>
+                            <button type="button" class="btn btn-cta-outline" data-go-view="vista-rastrea">
+                                Rastrear Paquete
+                            </button>
+                        </div>
+                        <div class="hero-actions hidden" id="hero-actions-cliente">
+                            <button type="button" id="btn-hero-mis-envios" class="btn btn-cta">
+                                Ir a Mis Envíos
+                                <span class="btn-arrow" aria-hidden="true">→</span>
+                            </button>
+                            <button type="button" class="btn btn-cta-outline" data-go-view="vista-rastrea">
+                                Rastrear Paquete
+                            </button>
+                        </div>
+                        <div class="hero-actions hidden" id="hero-actions-admin">
+                            <button type="button" id="btn-hero-admin" class="btn btn-cta">
+                                Abrir Panel Admin
+                                <span class="btn-arrow" aria-hidden="true">→</span>
+                            </button>
+                            <button type="button" id="btn-hero-auditoria" class="btn btn-cta-outline">
+                                Ver Auditoría
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ilustración vectorial Express Delivery -->
+                    <div class="hero-illustration" aria-hidden="true">
+                        <svg viewBox="0 0 540 300" fill="none" xmlns="http://www.w3.org/2000/svg" class="delivery-svg">
+                            <g opacity="0.55">
+                                <rect x="42" y="102" width="66" height="158" rx="4" fill="#E6EEF5"/>
+                                <rect x="52" y="116" width="46" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="52" y="130" width="46" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="52" y="144" width="46" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="52" y="158" width="46" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="52" y="172" width="46" height="6" rx="2" fill="#D5E2EE"/>
+
+                                <rect x="136" y="66" width="84" height="194" rx="4" fill="#EDF3F8"/>
+                                <rect x="148" y="82" width="60" height="6" rx="2" fill="#D9E5F0"/>
+                                <rect x="148" y="96" width="60" height="6" rx="2" fill="#D9E5F0"/>
+                                <rect x="148" y="110" width="60" height="6" rx="2" fill="#D9E5F0"/>
+                                <rect x="148" y="124" width="60" height="6" rx="2" fill="#D9E5F0"/>
+                                <rect x="148" y="138" width="60" height="6" rx="2" fill="#D9E5F0"/>
+
+                                <rect x="242" y="92" width="76" height="168" rx="4" fill="#E6EEF5"/>
+                                <rect x="254" y="108" width="52" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="254" y="122" width="52" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="254" y="136" width="52" height="6" rx="2" fill="#D5E2EE"/>
+
+                                <rect x="358" y="28" width="76" height="232" rx="5" fill="#E6EEF5"/>
+                                <rect x="372" y="18" width="48" height="14" rx="3" fill="#D5E2EE"/>
+                                <rect x="370" y="46" width="52" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="370" y="60" width="52" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="370" y="74" width="52" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="370" y="88" width="52" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="370" y="102" width="52" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="370" y="116" width="52" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="370" y="130" width="52" height="6" rx="2" fill="#D5E2EE"/>
+                                <rect x="370" y="144" width="52" height="6" rx="2" fill="#D5E2EE"/>
+                            </g>
+
+                            <path d="M88 142H144C152 142 158 136 158 128V96C158 88 164 82 172 82H260C268 82 274 88 274 96V128C274 136 280 142 288 142H376"
+                                  stroke="#FB8500" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 5"/>
+                            <circle cx="88" cy="142" r="9" fill="#FFF7E0" stroke="#FFB703" stroke-width="2.5"/>
+                            <circle cx="88" cy="142" r="4" fill="#FB8500"/>
+
+                            <g transform="translate(194, 96)">
+                                <rect x="16" y="-8" width="12" height="5" rx="2" fill="#FFB703"/>
+                                <circle cx="22" cy="18" r="21" fill="#FFD34E" stroke="#FB8500" stroke-width="3"/>
+                                <circle cx="22" cy="18" r="15" fill="#FFFFFF"/>
+                                <line x1="22" y1="18" x2="22" y2="10" stroke="#1D3557" stroke-width="2.4" stroke-linecap="round"/>
+                                <line x1="22" y1="18" x2="30" y2="14" stroke="#2EC4B6" stroke-width="2.4" stroke-linecap="round"/>
+                                <circle cx="22" cy="18" r="2.2" fill="#FB8500"/>
+                            </g>
+
+                            <g transform="translate(360, 74)">
+                                <path d="M16 0C7.16 0 0 7.16 0 16C0 27.6 16 44 16 44C16 44 32 27.6 32 16C32 7.16 24.84 0 16 0Z" fill="#FB8500"/>
+                                <circle cx="16" cy="16" r="6.5" fill="#FFFFFF"/>
+                                <circle cx="16" cy="16" r="3" fill="#2EC4B6"/>
+                            </g>
+                            <circle cx="376" cy="142" r="9" fill="#E3F9F6" stroke="#2EC4B6" stroke-width="2.5"/>
+                            <circle cx="376" cy="142" r="4" fill="#1D3557"/>
+
+                            <g transform="translate(46, 174)">
+                                <rect x="4" y="0" width="52" height="28" rx="3" fill="#FFD34E"/>
+                                <rect x="24" y="0" width="11" height="9" fill="#FFB703"/>
+                                <rect x="0" y="28" width="44" height="28" rx="3" fill="#FFE07D"/>
+                                <rect x="17" y="28" width="10" height="9" fill="#FB8500" opacity="0.6"/>
+                                <rect x="44" y="28" width="44" height="28" rx="3" fill="#FFD34E"/>
+                                <rect x="61" y="28" width="10" height="9" fill="#FFB703"/>
+                                <rect x="0" y="56" width="44" height="28" rx="3" fill="#FFD34E"/>
+                                <rect x="17" y="56" width="10" height="9" fill="#FFB703"/>
+                                <rect x="44" y="56" width="44" height="28" rx="3" fill="#FFB703"/>
+                                <rect x="61" y="56" width="10" height="9" fill="#FB8500"/>
+                                <rect x="-4" y="84" width="96" height="6" rx="2" fill="#1D3557" opacity="0.75"/>
+                            </g>
+
+                            <g transform="translate(152, 160)">
+                                <rect x="0" y="6" width="186" height="86" rx="8" fill="url(#truckBody)"/>
+                                <rect x="0" y="6" width="186" height="14" rx="6" fill="#FB8500"/>
+                                <line x1="18" y1="45" x2="36" y2="45" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                                <line x1="24" y1="53" x2="38" y2="53" stroke="#FFD34E" stroke-width="2.5" stroke-linecap="round"/>
+                                <line x1="20" y1="61" x2="34" y2="61" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+                                <text x="45" y="59" fill="#FFFFFF" font-family="Poppins, sans-serif" font-weight="800" font-size="22" letter-spacing="1">RUTASUR</text>
+                                <text x="46" y="74" fill="#FFF7E0" font-family="Poppins, sans-serif" font-weight="500" font-size="9.5" letter-spacing="2">EXPRESS</text>
+
+                                <path d="M188 26H236C244 26 250 31 254 38L269 62C273 67 275 73 275 80V92H188V26Z" fill="#FFB703"/>
+                                <path d="M196 34H234C239 34 243 37 246 41L258 60H196V34Z" fill="#2EC4B6"/>
+                                <path d="M206 34H224L214 60H198L206 34Z" fill="#FFFFFF" opacity="0.28"/>
+                                <rect x="256" y="72" width="16" height="7" rx="3" fill="#FFD34E"/>
+                                <rect x="242" y="83" width="35" height="9" rx="3" fill="#1D3557"/>
+                                <rect x="184" y="86" width="60" height="6" fill="#FB8500"/>
+
+                                <circle cx="48" cy="92" r="20" fill="#1D3557"/>
+                                <circle cx="48" cy="92" r="10.5" fill="#E6EEF5"/>
+                                <circle cx="48" cy="92" r="4.5" fill="#1D3557"/>
+
+                                <circle cx="222" cy="92" r="20" fill="#1D3557"/>
+                                <circle cx="222" cy="92" r="10.5" fill="#E6EEF5"/>
+                                <circle cx="222" cy="92" r="4.5" fill="#1D3557"/>
+                            </g>
+
+                            <rect x="24" y="264" width="440" height="4" rx="2" fill="#1D3557" opacity="0.16"/>
+
+                            <defs>
+                                <linearGradient id="truckBody" x1="0" y1="6" x2="186" y2="92" gradientUnits="userSpaceOnUse">
+                                    <stop stop-color="#FFB703"/>
+                                    <stop offset="1" stop-color="#FB8500"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                    </div>
+                </div>
+
+                <svg class="hero-wave" viewBox="0 0 600 90" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="M0,45 C80,5 155,78 250,48 C345,18 420,90 520,90 L0,90 Z" fill="#FFD34E" opacity="0.88"/>
+                    <path d="M0,65 C100,20 190,85 310,55 C390,35 450,80 510,90 L0,90 Z" fill="#FFB703" opacity="0.45"/>
+                </svg>
+
+                <div class="hero-dots" aria-hidden="true">
+                    <span class="active"></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <!-- Bloques de acceso rápido de la Landing Page -->
+            <div class="grid-three-col">
+                <article class="card feature-card">
+                    <span class="card-icon icon-orange" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </span>
+                    <h3>Rastreo en Tiempo Real</h3>
+                    <p>Consulta al instante si tu paquete está en agencia, en tránsito o entregado ingresando su código ID.</p>
+                    <button type="button" class="btn btn-outline btn-sm" data-go-view="vista-rastrea">Ir a Rastrea →</button>
+                </article>
+
+                <article class="card feature-card">
+                    <span class="card-icon icon-teal" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                    </span>
+                    <h3>3 Agencias Estratégicas</h3>
+                    <p>Operamos salidas diarias desde nuestras sedes físicas en Ica, Lima y Arequipa con despacho garantizado.</p>
+                    <button type="button" class="btn btn-outline btn-sm" data-go-view="vista-agencias">Ver Agencias →</button>
+                </article>
+
+                <article class="card feature-card">
+                    <span class="card-icon icon-gold" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="1" x2="12" y2="23"/>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </span>
+                    <h3>Tarifas Transparentes</h3>
+                    <p>Calcula el costo de tu envío según la ruta y el tamaño de tu paquete antes de acercarte a mostrador.</p>
+                    <button type="button" class="btn btn-outline btn-sm" data-go-view="vista-tarifario">Ver Tarifario →</button>
+                </article>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             PÁGINA 2: RASTREA TU ENCOMIENDA
+        ================================================================ -->
+        <section id="vista-rastrea" class="view-section">
+            <div class="section-banner section-banner-audit">
+                <div>
+                    <span class="section-eyebrow eyebrow-teal">Seguimiento en Vivo</span>
+                    <h2><span class="title-light">Rastrea tu</span> <span class="title-bold">Encomienda</span></h2>
+                    <p>Ingresa el código ID de tu envío para conocer su estado actual, agencia de origen, destino y detalle del paquete.</p>
+                </div>
+            </div>
+
+            <article class="card tracking-page-card" id="card-rastreo">
+                <div class="tracking-search-header">
+                    <span class="card-icon icon-navy" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h3>Buscador por Código de Envío</h3>
+                        <p class="card-hint">Consulta directa en el registro distribuido de encomiendas RutaSur.</p>
+                    </div>
+                </div>
+
+                <form id="form-rastreo" class="form-inline tracking-form-lg">
+                    <input type="number" id="rastreo-id" min="1" required placeholder="Ingresa el código ID de encomienda (ej. 1)">
+                    <button type="submit" class="btn btn-cta">Buscar Encomienda →</button>
+                </form>
+
+                <div id="rastreo-resultado" class="tracking-result hidden"></div>
+
+                <div class="tracking-legend">
+                    <div class="legend-item">
+                        <span class="badge status-agencia">En agencia</span>
+                        <span>Recepcionado en mostrador de origen listo para embarque.</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="badge status-transito">En tránsito</span>
+                        <span>Viajando en nuestra flota express hacia la ciudad de destino.</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="badge status-entregado">Entregado</span>
+                        <span>Entregado satisfactoriamente al destinatario.</span>
+                    </div>
+                </div>
+            </article>
+        </section>
+
+        <!-- ================================================================
+             PÁGINA 3: AGENCIAS RUTASUR
+        ================================================================ -->
+        <section id="vista-agencias" class="view-section">
+            <div class="section-banner">
+                <div>
+                    <span class="section-eyebrow">Nuestra Red Física</span>
+                    <h2><span class="title-light">Agencias</span> <span class="title-bold">RutaSur</span></h2>
+                    <p>Contamos con 3 agencias propias conectadas en red para garantizar recepción, despacho y entrega segura en el sur y centro del país.</p>
+                </div>
+            </div>
+
+            <div class="grid-three-col">
+                <!-- Agencia Ica -->
+                <article class="card agency-card agency-ica">
+                    <div class="agency-top">
+                        <span class="badge badge-orange">Nodo Ica</span>
+                        <span class="agency-tag">Sede Sur Chico</span>
+                    </div>
+                    <h3>Agencia Ica</h3>
+                    <p class="agency-desc">Centro operativo para recepción de agroproductos, documentos y paquetería con salidas diarias hacia Lima y Arequipa.</p>
+                    <ul class="agency-meta">
+                        <li><strong>Dirección:</strong> Av. Municipalidad 420, Cercado de Ica</li>
+                        <li><strong>Horario:</strong> Lun a Sáb · 7:00 a.m. – 8:00 p.m.</li>
+                        <li><strong>Teléfono:</strong> (056) 224-810</li>
+                        <li><strong>Servicios:</strong> Mostrador, Empaque seguro, Despacho express</li>
+                    </ul>
+                    <div class="agency-actions">
+                        <button type="button" class="btn btn-primary btn-sm btn-cotizar-origen" data-origen="Ica">Cotizar desde Ica</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-go-view="vista-contacto">Consultar</button>
+                    </div>
+                </article>
+
+                <!-- Agencia Lima -->
+                <article class="card agency-card agency-lima">
+                    <div class="agency-top">
+                        <span class="badge badge-teal">Nodo Lima</span>
+                        <span class="agency-tag">Hub Central</span>
+                    </div>
+                    <h3>Agencia Lima</h3>
+                    <p class="agency-desc">Terminal principal de consolidación de carga y envíos corporativos con salidas continuas hacia Ica y Arequipa.</p>
+                    <ul class="agency-meta">
+                        <li><strong>Dirección:</strong> Av. Paseo de la República 1850, La Victoria</li>
+                        <li><strong>Horario:</strong> Lun a Sáb · 6:30 a.m. – 9:00 p.m.</li>
+                        <li><strong>Teléfono:</strong> (01) 472-9300</li>
+                        <li><strong>Servicios:</strong> Hub express, Carga ligera, Almacén vigilado</li>
+                    </ul>
+                    <div class="agency-actions">
+                        <button type="button" class="btn btn-teal btn-sm btn-cotizar-origen" data-origen="Lima">Cotizar desde Lima</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-go-view="vista-contacto">Consultar</button>
+                    </div>
+                </article>
+
+                <!-- Agencia Arequipa -->
+                <article class="card agency-card agency-arequipa">
+                    <div class="agency-top">
+                        <span class="badge badge-gold">Nodo Arequipa</span>
+                        <span class="agency-tag">Sede Sur</span>
+                    </div>
+                    <h3>Agencia Arequipa</h3>
+                    <p class="agency-desc">Agencia especializada en textiles, repuestos y encomiendas comerciales con conexión directa hacia Ica y Lima.</p>
+                    <ul class="agency-meta">
+                        <li><strong>Dirección:</strong> Av. Arturo Ibáñez 315, Cercado de Arequipa</li>
+                        <li><strong>Horario:</strong> Lun a Sáb · 7:00 a.m. – 8:00 p.m.</li>
+                        <li><strong>Teléfono:</strong> (054) 285-440</li>
+                        <li><strong>Servicios:</strong> Mostrador, Embalaje reforzado, Rastreo 24/7</li>
+                    </ul>
+                    <div class="agency-actions">
+                        <button type="button" class="btn btn-navy btn-sm btn-cotizar-origen" data-origen="Arequipa">Cotizar desde Arequipa</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-go-view="vista-contacto">Consultar</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             PÁGINA 4: TARIFARIO (SIMULADOR MINIMALISTA)
+        ================================================================ -->
+        <section id="vista-tarifario" class="view-section">
+            <div class="tarifario-shell">
+                <!-- Bloque superior: Detalles (Origen y Destino) -->
+                <div class="sim-top-panel">
+                    <div class="sim-top-head">
+                        <h2 class="sim-section-title">Detalles</h2>
+                        <span class="sim-mode-tag">
+                            <span class="sim-mode-dot"></span>
+                            Envío Terrestre Express
+                        </span>
+                    </div>
+
+                    <div class="sim-route-card">
+                        <div class="sim-route-field">
+                            <label for="sim-origen">Origen</label>
+                            <select id="sim-origen" class="sim-minimal-select">
+                                <option value="Ica">ICA</option>
+                                <option value="Lima">LIMA</option>
+                                <option value="Arequipa">AREQUIPA</option>
+                            </select>
+                        </div>
+
+                        <div class="sim-route-divider" aria-hidden="true">→</div>
+
+                        <div class="sim-route-field">
+                            <label for="sim-destino">Destino</label>
+                            <select id="sim-destino" class="sim-minimal-select">
+                                <option value="Lima">LIMA</option>
+                                <option value="Ica">ICA</option>
+                                <option value="Arequipa">AREQUIPA</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bloque inferior: Tipo de encomienda (Minimalista) -->
+                <div class="sim-bottom-panel">
+                    <div class="sim-bottom-head">
+                        <div>
+                            <h2 class="sim-section-title">Tipo de encomienda</h2>
+                            <p class="sim-eta-line">
+                                <span class="sim-chevron" aria-hidden="true">›</span>
+                                <span id="sim-detalle">Tiempo referencial de llegada: 12 a 24 horas.</span>
+                            </p>
+                        </div>
+
+                        <!-- Selector minimalista: Sobre vs Paquetes por categoría -->
+                        <div class="sim-pills" id="sim-pills" role="tablist" aria-label="Tipo y categoría de encomienda">
+                            <button type="button" class="sim-pill" data-tipo="sobre">Sobre</button>
+                            <button type="button" class="sim-pill active" data-tipo="pequeno">Pequeño</button>
+                            <button type="button" class="sim-pill" data-tipo="mediano">Mediano</button>
+                            <button type="button" class="sim-pill" data-tipo="grande">Grande</button>
+                        </div>
+                    </div>
+
+                    <div class="sim-showcase">
+                        <!-- Carrusel con ilustración SVG minimalista -->
+                        <div class="sim-visual-col">
+                            <button type="button" class="sim-arrow-btn" id="sim-prev-tipo" aria-label="Tipo anterior">‹</button>
+                            <div class="sim-artwork" id="sim-artwork" aria-hidden="true"></div>
+                            <button type="button" class="sim-arrow-btn" id="sim-next-tipo" aria-label="Tipo siguiente">›</button>
+                        </div>
+
+                        <!-- Detalle y precio minimalista -->
+                        <div class="sim-info-col">
+                            <div class="sim-title-row">
+                                <h3 class="sim-cat-name" id="sim-cat-titulo">Paquete Pequeño</h3>
+                                <span class="badge badge-orange" id="sim-cat-tipo-precio">Precio estimado</span>
+                            </div>
+                            <p class="sim-cat-desc" id="sim-cat-descripcion">
+                                Artículos personales, accesorios o cajas compactas (hasta 30 × 25 × 20 cm).
+                            </p>
+
+                            <div class="sim-price-row">
+                                <strong class="sim-price-big" id="sim-precio">S/ 24.00</strong>
+                                <span class="sim-price-caption" id="sim-precio-etiqueta">Precio estimado</span>
+                            </div>
+
+                            <p class="sim-specs-line" id="sim-specs-line">
+                                Peso máximo: 5 kg &nbsp;|&nbsp; Sujeto a verificación de peso y volumen en agencia
+                            </p>
+
+                            <button type="button" id="btn-usar-cotizacion" class="sim-cta-pill">
+                                <span class="sim-cta-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                                        <line x1="12" y1="22.08" x2="12" y2="12"/>
+                                    </svg>
+                                </span>
+                                <span>Registrar este envío</span>
+                                <span class="sim-cta-plus" aria-hidden="true">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             PÁGINA 5: CONTACTO
+        ================================================================ -->
+        <section id="vista-contacto" class="view-section">
+            <div class="section-banner section-banner-audit">
+                <div>
+                    <span class="section-eyebrow eyebrow-teal">Atención al Cliente</span>
+                    <h2><span class="title-light">Ponte en</span> <span class="title-bold">Contacto</span></h2>
+                    <p>¿Tienes dudas sobre un envío, tarifas corporativas o horarios de agencia? Escríbenos y nuestro equipo te responderá a la brevedad.</p>
+                </div>
+            </div>
+
+            <div class="grid-two-col">
+                <article class="card">
+                    <h3>Canales de Atención</h3>
+                    <p class="card-hint">Estamos disponibles de lunes a sábado para acompañarte en cada envío.</p>
+                    <div class="contact-list">
+                        <div class="contact-item">
+                            <span class="card-icon icon-orange" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong>Central Telefónica</strong>
+                                <p>(01) 472-9300 · WhatsApp: +51 956 112 233</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-item">
+                            <span class="card-icon icon-teal" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                    <polyline points="22,6 12,13 2,6"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong>Correo de Soporte</strong>
+                                <p>contacto@rutasur.pe · corporativo@rutasur.pe</p>
+                            </div>
+                        </div>
+
+                        <div class="contact-item">
+                            <span class="card-icon icon-gold" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong>Horario de Atención</strong>
+                                <p>Lunes a Sábado de 7:00 a.m. a 8:00 p.m.</p>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="card">
+                    <h3>Envíanos un Mensaje</h3>
+                    <p class="card-hint">Completa el formulario y te contactaremos por correo o teléfono.</p>
+                    <form id="form-contacto" class="form-stack">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cnt-nombre">Nombre completo</label>
+                                <input type="text" id="cnt-nombre" required placeholder="Tu nombre">
+                            </div>
+                            <div class="form-group">
+                                <label for="cnt-email">Correo electrónico</label>
+                                <input type="email" id="cnt-email" required placeholder="correo@ejemplo.pe">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cnt-agencia">Agencia de consulta</label>
+                                <select id="cnt-agencia">
+                                    <option value="Ica">Agencia Ica</option>
+                                    <option value="Lima">Agencia Lima</option>
+                                    <option value="Arequipa">Agencia Arequipa</option>
+                                    <option value="General">Atención General</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="cnt-asunto">Asunto</label>
+                                <input type="text" id="cnt-asunto" required placeholder="Ej. Cotización corporativa">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="cnt-mensaje">Mensaje</label>
+                            <textarea id="cnt-mensaje" rows="4" required placeholder="Cuéntanos en qué podemos ayudarte..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-cta btn-full">Enviar Consulta →</button>
+                    </form>
+                </article>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             VISTA PRIVADA: CLIENTE AUTENTICADO (MIS ENVÍOS)
+        ================================================================ -->
+        <section id="vista-cliente" class="view-section">
+            <div class="section-banner">
+                <div>
+                    <span class="section-eyebrow">Cuenta de Cliente</span>
+                    <h2><span class="title-light">Hola,</span> <span class="title-bold" id="cliente-welcome-nombre">Cliente</span></h2>
+                    <p id="cliente-welcome-meta">Registra nuevas encomiendas a tu nombre y revisa el estado de tus envíos.</p>
+                </div>
+            </div>
+
+            <div class="grid-two-col">
+                <article class="card" id="card-encomienda">
+                    <div class="card-title-row">
+                        <span class="card-icon icon-orange" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                                <line x1="12" y1="22.08" x2="12" y2="12"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <h3>Registrar Nueva Encomienda</h3>
+                            <p class="card-hint">El envío se registra automáticamente a tu cuenta y se enruta a la partición de tu agencia de origen.</p>
+                        </div>
+                    </div>
+
+                    <div class="remitente-readonly">
+                        <span>Remitente:</span>
+                        <strong id="enc-remitente-actual">—</strong>
+                    </div>
+
+                    <form id="form-crear-encomienda" class="form-stack">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="enc-dest-nombre">Nombre del destinatario</label>
+                                <input type="text" id="enc-dest-nombre" name="destinatarioNombre" maxlength="120" required placeholder="Ej. Luis Paredes">
+                            </div>
+                            <div class="form-group">
+                                <label for="enc-dest-dni">DNI destinatario (8 dígitos)</label>
+                                <input type="text" id="enc-dest-dni" name="destinatarioDni" pattern="[0-9]{8}" maxlength="8" required placeholder="87654321">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="enc-descripcion">Descripción del paquete</label>
+                            <input type="text" id="enc-descripcion" name="descripcionPaquete" maxlength="255" required placeholder="Ej. Caja con documentos o accesorios">
+                        </div>
+                        <div class="form-row-three">
+                            <div class="form-group">
+                                <label for="enc-agencia">Agencia origen</label>
+                                <select id="enc-agencia" name="agenciaOrigen" required>
+                                    <option value="Ica">Ica</option>
+                                    <option value="Lima">Lima</option>
+                                    <option value="Arequipa">Arequipa</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="enc-destino">Ciudad destino</label>
+                                <select id="enc-destino" name="ciudadDestino" required>
+                                    <option value="Lima">Lima</option>
+                                    <option value="Ica">Ica</option>
+                                    <option value="Arequipa">Arequipa</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="enc-tipo">Tipo / Peso</label>
+                                <select id="enc-tipo" name="tipoPaquete" required>
+                                    <option value="sobre">Sobre (≤ 1 kg)</option>
+                                    <option value="pequeno" selected>Pequeño (1–5 kg)</option>
+                                    <option value="mediano">Mediano (5–15 kg)</option>
+                                    <option value="grande">Grande (15–30 kg)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="tarifa-auto-box">
+                            <div>
+                                <span class="tarifa-auto-label">Tarifa oficial calculada automáticamente</span>
+                                <small id="enc-tarifa-detalle">Ruta Ica → Lima · Sujeta a verificación de peso en agencia</small>
+                            </div>
+                            <strong id="enc-tarifa-precio">S/ 24.00</strong>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-full">Registrar Encomienda →</button>
+                    </form>
+                </article>
+
+                <article class="card">
+                    <div class="card-header-row">
+                        <div class="card-title-row compact">
+                            <span class="card-icon icon-teal" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="1" y="3" width="15" height="13"/>
+                                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                                    <circle cx="18.5" cy="18.5" r="2.5"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <h3>Mis Encomiendas</h3>
+                                <p class="card-hint">Historial privado de los paquetes registrados desde tu cuenta.</p>
+                            </div>
+                        </div>
+                        <button type="button" id="btn-refrescar-mis-envios" class="btn btn-outline btn-sm">Actualizar</button>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Destinatario</th>
+                                    <th>Paquete</th>
+                                    <th>Ruta</th>
+                                    <th>Costo (S/)</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-mis-envios">
+                                <tr><td colspan="6" class="empty-cell">Aún no tienes encomiendas registradas.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             VISTA PRIVADA: ADMINISTRADOR (Solo rol ADMIN)
+        ================================================================ -->
+        <section id="vista-admin" class="view-section">
+            <div class="section-banner">
+                <div>
+                    <span class="section-eyebrow">Acceso Exclusivo Administrador</span>
+                    <h2><span class="title-light">Panel de</span> <span class="title-bold">Clientes y Encomiendas</span></h2>
+                    <p>Control total sobre <code>clientes_completo</code> (fragmentación vertical) y las particiones de <code>encomiendas</code>.</p>
+                </div>
+            </div>
+
+            <article class="card">
+                <div class="card-header-row">
+                    <div>
+                        <h3>Lista Completa de Clientes (<code>clientes_completo</code>)</h3>
+                        <p class="card-hint">Editar actualiza ambas tablas en <code>@Transactional</code>; eliminar borra desde <code>clientes_publico</code> con <code>ON DELETE CASCADE</code>.</p>
+                    </div>
+                    <button type="button" id="btn-refrescar-admin-clientes" class="btn btn-outline btn-sm">Actualizar</button>
+                </div>
+
+                <form id="form-editar-cliente" class="edit-box hidden">
+                    <div class="edit-box-header">
+                        <strong>Editando Cliente #<span id="edit-cli-id-label"></span></strong>
+                        <button type="button" id="btn-cancelar-edit-cliente" class="btn btn-outline btn-sm">Cancelar</button>
+                    </div>
+                    <input type="hidden" id="edit-cli-id">
+                    <div class="form-row-three">
+                        <div class="form-group">
+                            <label for="edit-cli-nombre">Nombre</label>
+                            <input type="text" id="edit-cli-nombre" maxlength="120" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-cli-ciudad">Ciudad</label>
+                            <input type="text" id="edit-cli-ciudad" maxlength="80" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-cli-dni">DNI</label>
+                            <input type="text" id="edit-cli-dni" pattern="[0-9]{8}" maxlength="8" required>
+                        </div>
+                    </div>
+                    <div class="form-row-three">
+                        <div class="form-group">
+                            <label for="edit-cli-telefono">Teléfono</label>
+                            <input type="text" id="edit-cli-telefono" maxlength="20" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-cli-email">Email</label>
+                            <input type="email" id="edit-cli-email" maxlength="150" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="edit-cli-rol">Rol en BD</label>
+                            <select id="edit-cli-rol" required>
+                                <option value="CLIENTE">CLIENTE</option>
+                                <option value="ADMIN">ADMIN</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="edit-box-actions">
+                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                    </div>
+                </form>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Ciudad</th>
+                                <th>DNI</th>
+                                <th>Teléfono</th>
+                                <th>Email</th>
+                                <th>Rol</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-admin-clientes">
+                            <tr><td colspan="8" class="empty-cell">Inicia sesión como Administrador para ver clientes.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card-header-row">
+                    <div>
+                        <h3>Lista Completa de Encomiendas</h3>
+                        <p class="card-hint">Actualiza estado o costo de envío, o elimina usando la clave compuesta <code>(id, agencia_origen)</code>.</p>
+                    </div>
+                    <button type="button" id="btn-refrescar-admin-encomiendas" class="btn btn-outline btn-sm">Actualizar</button>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Remitente</th>
+                                <th>Destinatario</th>
+                                <th>Descripción</th>
+                                <th>Origen</th>
+                                <th>Destino</th>
+                                <th>Costo (S/)</th>
+                                <th>Estado</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-admin-encomiendas">
+                            <tr><td colspan="10" class="empty-cell">Inicia sesión como Administrador para ver encomiendas.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+
+        <!-- ================================================================
+             VISTA PRIVADA: AUDITORÍA DISTRIBUIDA (Solo rol ADMIN)
+        ================================================================ -->
+        <section id="vista-auditoria" class="view-section">
+            <div class="section-banner section-banner-audit">
+                <div>
+                    <span class="section-eyebrow eyebrow-teal">Demostración Técnica en Vivo · Solo Administrador</span>
+                    <h2><span class="title-light">Auditoría de</span> <span class="title-bold">Base de Datos Distribuida</span></h2>
+                    <p>Inspección directa en PostgreSQL / Supabase de fragmentación vertical (<code>JOIN</code>) y fragmentación horizontal (<code>PARTITION BY LIST</code> + <code>UNION ALL</code>).</p>
+                </div>
+            </div>
+
+            <article class="card">
+                <div class="card-header-row">
+                    <div>
+                        <h3>1. Fragmentación Vertical (Clientes)</h3>
+                        <p class="card-hint">Comparación lado a lado de las dos tablas físicas y la reconstrucción lógica mediante <code>INNER JOIN</code>.</p>
+                    </div>
+                    <button type="button" id="btn-refrescar-vertical" class="btn btn-teal btn-sm">Consultar en vivo</button>
+                </div>
+
+                <div class="grid-three-col">
+                    <div class="audit-panel panel-gold">
+                        <div class="audit-panel-header">
+                            <h4><code>clientes_publico</code></h4>
+                            <span class="badge badge-gold" id="count-v-publico">0</span>
+                        </div>
+                        <p class="sql-preview">SELECT * FROM clientes_publico</p>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Ciudad</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-audit-publico"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="audit-panel panel-orange">
+                        <div class="audit-panel-header">
+                            <h4><code>clientes_sensible</code></h4>
+                            <span class="badge badge-orange" id="count-v-sensible">0</span>
+                        </div>
+                        <p class="sql-preview">SELECT * FROM clientes_sensible</p>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>DNI</th>
+                                        <th>Teléfono</th>
+                                        <th>Email</th>
+                                        <th>Rol</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-audit-sensible"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="audit-panel panel-teal">
+                        <div class="audit-panel-header">
+                            <h4><code>clientes_completo</code> (JOIN)</h4>
+                            <span class="badge badge-teal" id="count-v-completo">0</span>
+                        </div>
+                        <p class="sql-preview">SELECT * FROM clientes_completo</p>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>Ciudad</th>
+                                        <th>DNI</th>
+                                        <th>Teléfono</th>
+                                        <th>Email</th>
+                                        <th>Rol</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tabla-audit-completo"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <article class="card">
+                <div class="card-header-row">
+                    <div>
+                        <h3>2. Fragmentación Horizontal (Encomiendas por Agencia)</h3>
+                        <p class="card-hint">Selecciona cada partición física o la vista de completitud <code>UNION ALL</code> para verificar la distribución de registros.</p>
+                    </div>
+                </div>
+
+                <div class="node-selector" id="horizontal-node-cards">
+                    <button type="button" class="node-card node-ica" data-nodo="ica">
+                        <span class="node-label">Partición Física</span>
+                        <span class="node-title">Nodo Ica</span>
+                        <code class="node-table">encomiendas_ica</code>
+                        <strong class="node-count" id="count-h-ica">0</strong>
+                    </button>
+                    <button type="button" class="node-card node-lima" data-nodo="lima">
+                        <span class="node-label">Partición Física</span>
+                        <span class="node-title">Nodo Lima</span>
+                        <code class="node-table">encomiendas_lima</code>
+                        <strong class="node-count" id="count-h-lima">0</strong>
+                    </button>
+                    <button type="button" class="node-card node-arequipa" data-nodo="arequipa">
+                        <span class="node-label">Partición Física</span>
+                        <span class="node-title">Nodo Arequipa</span>
+                        <code class="node-table">encomiendas_arequipa</code>
+                        <strong class="node-count" id="count-h-arequipa">0</strong>
+                    </button>
+                    <button type="button" class="node-card node-all active" data-nodo="reconstruida">
+                        <span class="node-label">Vista de Completitud</span>
+                        <span class="node-title">Reconstruida (UNION ALL)</span>
+                        <code class="node-table">encomiendas_reconstruida</code>
+                        <strong class="node-count" id="count-h-reconstruida">0</strong>
+                    </button>
+                </div>
+
+                <div class="sql-banner">
+                    <span class="sql-tag">SQL EN VIVO</span>
+                    <code id="audit-h-sql">SELECT * FROM encomiendas_reconstruida</code>
+                    <span id="audit-h-total" class="sql-count">0 registros</span>
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Remitente ID</th>
+                                <th>Destinatario</th>
+                                <th>DNI Dest.</th>
+                                <th>Descripción</th>
+                                <th>Origen</th>
+                                <th>Destino</th>
+                                <th>Costo (S/)</th>
+                                <th>Estado</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-audit-horizontal">
+                            <tr><td colspan="10" class="empty-cell">Selecciona un nodo para consultar...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <!-- ====================================================================
+         MODAL: INICIAR SESIÓN UNIFICADO
+    ==================================================================== -->
+    <div id="modal-login" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-login-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <span class="section-eyebrow">Acceso Unificado</span>
+                    <h3 id="modal-login-title">Iniciar Sesión</h3>
+                </div>
+                <button type="button" class="modal-close" data-close-modal="modal-login" aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle">
+                Ingresa con tu correo y contraseña. El sistema detectará automáticamente tu rol (<code>CLIENTE</code> o <code>ADMIN</code>) desde la base de datos.
+            </p>
+            <form id="form-login" class="form-stack">
+                <div class="form-group">
+                    <label for="login-email">Correo electrónico</label>
+                    <input type="email" id="login-email" name="email" required placeholder="tu.correo@ejemplo.pe">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Contraseña</label>
+                    <input type="password" id="login-password" name="password" required placeholder="Ingresa tu contraseña">
+                </div>
+                <button type="submit" class="btn btn-cta btn-full">Entrar →</button>
+            </form>
+            <p class="modal-switch">
+                ¿Aún no tienes cuenta?
+                <button type="button" class="link-btn" id="switch-to-registro">Regístrate aquí</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- ====================================================================
+         MODAL: REGISTRAR CUENTA (Formulario único; rol guardado en BD)
+    ==================================================================== -->
+    <div id="modal-registro" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-registro-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div>
+                    <span class="section-eyebrow eyebrow-teal">Crear Cuenta</span>
+                    <h3 id="modal-registro-title">Regístrate en RutaSur</h3>
+                </div>
+                <button type="button" class="modal-close" data-close-modal="modal-registro" aria-label="Cerrar">&times;</button>
+            </div>
+            <p class="modal-subtitle">
+                Crea tu cuenta personal. Tus datos se guardan en <code>clientes_publico</code> y <code>clientes_sensible</code> con tu rol asignado en la base de datos.
+            </p>
+            <form id="form-registro-cliente" class="form-stack">
+                <div class="form-group">
+                    <label for="reg-nombre">Nombre completo</label>
+                    <input type="text" id="reg-nombre" name="nombre" maxlength="120" required placeholder="Ej. Ana Lucía Torres">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reg-ciudad">Ciudad</label>
+                        <input type="text" id="reg-ciudad" name="ciudad" maxlength="80" required placeholder="Ej. Ica, Lima, Arequipa">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-dni">DNI (8 dígitos)</label>
+                        <input type="text" id="reg-dni" name="dni" pattern="[0-9]{8}" maxlength="8" required placeholder="12345678">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="reg-telefono">Teléfono</label>
+                        <input type="text" id="reg-telefono" name="telefono" maxlength="20" required placeholder="987654321">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">Correo electrónico</label>
+                        <input type="email" id="reg-email" name="email" maxlength="150" required placeholder="correo@ejemplo.pe">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Contraseña (mínimo 6 caracteres)</label>
+                    <input type="password" id="reg-password" name="password" minlength="6" maxlength="100" required placeholder="Crea una contraseña segura">
+                </div>
+                <button type="submit" class="btn btn-cta btn-full">Crear Cuenta y Entrar →</button>
+            </form>
+            <p class="modal-switch">
+                ¿Ya tienes cuenta?
+                <button type="button" class="link-btn" id="switch-to-login">Iniciar sesión</button>
+            </p>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="footer-inner">
+            <span><strong>RutaSur</strong> · Encomiendas Express (Ica · Lima · Arequipa)</span>
+            <span>Spring Boot · JdbcTemplate · PostgreSQL / Supabase</span>
+        </div>
+    </footer>
+
+    <script src="app.js?v=4"></script>
+</body>
+</html>
