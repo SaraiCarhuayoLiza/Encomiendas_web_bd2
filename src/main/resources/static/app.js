@@ -287,24 +287,28 @@
     }
 
     // =========================================================================
-    // PÁGINA RASTREA: Buscador público con barra de progreso de 4 pasos
+    // PÁGINA RASTREA: Buscador público con línea ilustrada de 4 etapas
     // =========================================================================
-    function renderTrackingStepper(estado) {
+    function updateTrackingJourney(estado) {
+        const journey = document.getElementById("tracking-journey");
+        if (!journey) return;
+
         const steps = ["En origen", "En tránsito", "En destino", "Entregado"];
+        const stepEls = journey.querySelectorAll(".journey-step");
+
+        if (!estado) {
+            journey.setAttribute("data-stage", "preview");
+            stepEls.forEach((el) => el.classList.remove("is-done", "is-current", "is-pending"));
+            return;
+        }
+
         const currentIdx = Math.max(0, steps.indexOf(estado));
-        return `
-            <div class="tracking-stepper">
-                ${steps
-                    .map((label, idx) => {
-                        const cls = idx < currentIdx ? "done" : idx === currentIdx ? "current" : "";
-                        return `
-                            <div class="step-pill ${cls}">
-                                <span class="step-num">${idx + 1}</span>
-                                <span>${label}</span>
-                            </div>`;
-                    })
-                    .join("")}
-            </div>`;
+        journey.setAttribute("data-stage", String(currentIdx));
+        stepEls.forEach((el, idx) => {
+            el.classList.toggle("is-done", idx < currentIdx);
+            el.classList.toggle("is-current", idx === currentIdx);
+            el.classList.toggle("is-pending", idx > currentIdx);
+        });
     }
 
     async function handleRastreo(event) {
@@ -316,9 +320,9 @@
 
         try {
             const res = await apiFetch(API.rastreo(codigo));
+            updateTrackingJourney(res.estado);
             box.classList.remove("hidden");
             box.innerHTML = `
-                ${renderTrackingStepper(res.estado)}
                 <dl>
                     <dt>Código seguimiento:</dt>
                     <dd><strong>${escapeHtml(res.codigoSeguimiento || "#" + res.id)}</strong> <small>(Orden #${escapeHtml(res.id)})</small></dd>
@@ -334,6 +338,7 @@
                     <dd>${escapeHtml(formatDate(res.fecha))}</dd>
                 </dl>`;
         } catch (err) {
+            updateTrackingJourney(null);
             box.classList.remove("hidden");
             box.innerHTML = `<p>${escapeHtml(err.message)}</p>`;
             showToast(err.message, "error");
@@ -919,10 +924,22 @@
         });
 
         document.querySelectorAll("[data-go-view]").forEach((btn) => {
-            btn.addEventListener("click", () => {
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
                 navigateTo(btn.dataset.goView);
                 window.scrollTo({ top: 0, behavior: "smooth" });
             });
+        });
+
+        document.getElementById("btn-footer-ingresar").addEventListener("click", () => {
+            if (isAdmin()) {
+                navigateTo("vista-admin");
+            } else if (isCliente()) {
+                navigateTo("vista-cliente");
+            } else {
+                openModal("modal-login");
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
         });
 
         document.querySelectorAll(".btn-cotizar-origen").forEach((btn) => {
