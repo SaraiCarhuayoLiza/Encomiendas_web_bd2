@@ -23,6 +23,15 @@ public class EncomiendaService {
             "Ica", "Lima", "Arequipa", "Cusco", "Trujillo", "Piura"
     );
 
+    private static final Map<String, String> PARTICIONES_FISICAS = Map.of(
+            "ica", "encomiendas_ica",
+            "lima", "encomiendas_lima",
+            "arequipa", "encomiendas_arequipa",
+            "cusco", "encomiendas_cusco",
+            "trujillo", "encomiendas_trujillo",
+            "piura", "encomiendas_piura"
+    );
+
     // Clave canonica ordenada alfabeticamente (ciudadA-ciudadB) para cubrir ida y vuelta
     private static final Map<String, Map<String, BigDecimal>> TARIFARIO = Map.ofEntries(
             Map.entry("Ica-Lima", tarifa("15.00", "24.00", "38.00", "55.00")),
@@ -122,6 +131,21 @@ public class EncomiendaService {
 
     public List<Encomienda> listarTodas() {
         return encomiendaRepository.findAllWithRemitente();
+    }
+
+    public List<Encomienda> listarPorNodoFisico(String agencia) {
+        String key = agencia == null ? "" : agencia.trim().toLowerCase();
+        String particion = PARTICIONES_FISICAS.get(key);
+        if (particion == null) {
+            throw new BusinessValidationException(
+                    "Nodo inválido: '" + agencia + "'. Usa: Ica, Lima, Arequipa, Cusco, Trujillo o Piura."
+            );
+        }
+        return encomiendaRepository.findFromSafeTableWithRemitente(particion);
+    }
+
+    public List<Encomienda> listarReconstruidaUnionAll() {
+        return encomiendaRepository.findFromSafeTableWithRemitente("encomiendas_reconstruida");
     }
 
     public List<Encomienda> listarPorRemitente(Integer remitenteId) {

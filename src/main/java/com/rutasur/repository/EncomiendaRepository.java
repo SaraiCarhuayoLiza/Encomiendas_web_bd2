@@ -105,6 +105,16 @@ public class EncomiendaRepository {
         return jdbcTemplate.query(sql, WITH_REMITENTE_MAPPER);
     }
 
+    public List<Encomienda> findFromSafeTableWithRemitente(String safeTableOrView) {
+        String sql = "SELECT e.id, e.codigo_seguimiento, e.remitente_id, c.nombre AS remitente_nombre, "
+                + "e.destinatario_nombre, e.destinatario_dni, e.descripcion_paquete, "
+                + "e.ciudad_destino, e.costo_envio, e.estado, e.fecha, e.agencia_origen "
+                + "FROM " + safeTableOrView + " e "
+                + "INNER JOIN clientes_publico c ON e.remitente_id = c.id "
+                + "ORDER BY e.id DESC";
+        return jdbcTemplate.query(sql, WITH_REMITENTE_MAPPER);
+    }
+
     public List<Encomienda> findByRemitenteId(Integer remitenteId) {
         String sql = """
                 SELECT e.id, e.codigo_seguimiento, e.remitente_id, c.nombre AS remitente_nombre,

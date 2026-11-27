@@ -6,17 +6,20 @@
         authLogout: "/api/auth/logout",
         clientes: "/api/clientes",
         encomiendas: "/api/encomiendas",
+        adminEncomiendasNodo: (agencia) => `/api/admin/encomiendas/nodo/${encodeURIComponent(agencia)}`,
+        adminEncomiendasReconstruida: "/api/admin/encomiendas/reconstruida",
         misEnvios: "/api/encomiendas/mis-envios",
-        rastreo: (id) => `/api/encomiendas/rastreo/${encodeURIComponent(id)}`,
-        auditoriaVertical: "/api/auditoria/vertical",
-        auditoriaHorizontal: (nodo) => `/api/auditoria/horizontal?nodo=${encodeURIComponent(nodo)}`
+        rastreo: (id) => `/api/encomiendas/rastreo/${encodeURIComponent(id)}`
     };
 
     const state = {
         session: { autenticado: false, rol: null, clienteId: null, nombre: null, ciudad: null, email: null },
         activeView: "vista-inicio",
-        activeNodoHorizontal: "reconstruida",
-        clientesAdmin: []
+        activeAdminTab: "admin-tab-encomiendas",
+        activeNodoAdmin: "reconstruida",
+        clientesAdmin: [],
+        encomiendasAdmin: [],
+        encomiendasConsolidado: []
     };
 
     // =========================================================================
@@ -91,9 +94,24 @@
     }
 
     // =========================================================================
-    // Modales de Registro e Inicio de Sesión
+    // Menú móvil y Modales de Registro e Inicio de Sesión
     // =========================================================================
+    function toggleMobileMenu(forceState) {
+        const drawer = document.getElementById("header-drawer");
+        const toggleBtn = document.getElementById("btn-mobile-menu");
+        if (!drawer || !toggleBtn) return;
+
+        const shouldOpen = typeof forceState === "boolean"
+            ? forceState
+            : !drawer.classList.contains("open");
+
+        drawer.classList.toggle("open", shouldOpen);
+        toggleBtn.classList.toggle("open", shouldOpen);
+        toggleBtn.setAttribute("aria-expanded", String(shouldOpen));
+    }
+
     function openModal(modalId) {
+        toggleMobileMenu(false);
         closeAllModals();
         const modal = document.getElementById(modalId);
         if (modal) modal.classList.remove("hidden");
@@ -119,7 +137,6 @@
         const userActions = document.getElementById("auth-user-actions");
         const tabCliente = document.getElementById("tab-cliente");
         const tabAdmin = document.getElementById("tab-admin");
-        const tabAuditoria = document.getElementById("tab-auditoria");
 
         const heroGuest = document.getElementById("hero-actions-guest");
         const heroCliente = document.getElementById("hero-actions-cliente");
@@ -142,7 +159,6 @@
 
         tabCliente.classList.toggle("hidden", !isCliente());
         tabAdmin.classList.toggle("hidden", !isAdmin());
-        tabAuditoria.classList.toggle("hidden", !isAdmin());
 
         heroGuest.classList.toggle("hidden", state.session.autenticado);
         heroCliente.classList.toggle("hidden", !isCliente());
@@ -158,11 +174,12 @@
     }
 
     function navigateTo(targetView) {
+        toggleMobileMenu(false);
         if (targetView === "vista-cliente" && !isCliente()) {
             openModal("modal-login");
             return;
         }
-        if ((targetView === "vista-admin" || targetView === "vista-auditoria") && !isAdmin()) {
+        if (targetView === "vista-admin" && !isAdmin()) {
             showToast("Solo el Administrador puede acceder a esta sección.", "error");
             openModal("modal-login");
             return;
@@ -186,9 +203,6 @@
         } else if (state.activeView === "vista-admin" && isAdmin()) {
             cargarAdminClientes();
             cargarAdminEncomiendas();
-        } else if (state.activeView === "vista-auditoria" && isAdmin()) {
-            cargarAuditoriaVertical();
-            cargarAuditoriaHorizontal(state.activeNodoHorizontal);
         }
     }
 
@@ -535,37 +549,82 @@
     }
 
     // =========================================================================
-    // VISTA 3: ADMINISTRADOR (Clientes + Encomiendas)
+    // VISTA 3: ADMINISTRADOR (Sub-tabs, KPIs, Buscadores y Dashboard)
     // =========================================================================
+    function switchAdminTab(tabId) {
+        state.activeAdminTab = tabId;
+        document.querySelectorAll("#admin-subnav .admin-subtab").forEach((btn) => {
+            const active = btn.dataset.adminTab === tabId;
+            btn.classList.toggle("active", active);
+            btn.setAttribute("aria-selected", String(active));
+        });
+        document.querySelectorAll("#vista-admin .admin-panel-view").forEach((panel) => {
+            panel.classList.toggle("active", panel.id === tabId);
+        });
+        if (tabId === "admin-tab-dashboard") {
+            cargarDashboardAdmin();
+        }
+    }
+
+    function actualizarKpisClientes(clientes) {
+        const total = clientes.length;
+        const admins = clientes.filter((c) => c.rol === "ADMIN").length;
+        const soloClientes = total - admins;
+        const ciudades = new Set(clientes.map((c) => (c.ciudad || "").trim()).filter(Boolean)).size;
+
+        document.getElementById("subtab-count-clientes").textContent = total;
+        document.getElementById("kpi-cli-total").textContent = total;
+        document.getElementById("kpi-cli-clientes").textContent = soloClientes;
+        document.getElementById("kpi-cli-admins").textContent = admins;
+        document.getElementById("kpi-cli-ciudades").textContent = ciudades;
+    }
+
+    function renderTablaAdminClientes() {
+        const tbody = document.getElementById("tabla-admin-clientes");
+        const query = (document.getElementById("buscar-admin-clientes").value || "").trim().toLowerCase();
+
+        const filtrados = !query
+            ? state.clientesAdmin
+            : state.clientesAdmin.filter((c) =>
+                  [c.nombre, c.ciudad, c.dni, c.telefono, c.email, c.rol]
+                      .some((v) => String(v || "").toLowerCase().includes(query))
+              );
+
+        if (!filtrados.length) {
+            tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">No se encontraron clientes con ese criterio.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = filtrados
+            .map(
+                (c) => `
+                <tr>
+                    <td>${escapeHtml(c.id)}</td>
+                    <td><strong>${escapeHtml(c.nombre)}</strong></td>
+                    <td>${escapeHtml(c.ciudad)}</td>
+                    <td>${escapeHtml(c.dni)}</td>
+                    <td>${escapeHtml(c.telefono)}</td>
+                    <td>${escapeHtml(c.email)}</td>
+                    <td><span class="badge ${c.rol === "ADMIN" ? "badge-orange" : "badge-teal"}">${escapeHtml(c.rol || "CLIENTE")}</span></td>
+                    <td class="actions-cell">
+                        <button type="button" class="btn btn-outline btn-sm btn-edit-cli" data-id="${escapeHtml(c.id)}">Editar</button>
+                        <button type="button" class="btn btn-danger btn-sm btn-del-cli" data-id="${escapeHtml(c.id)}">Eliminar</button>
+                    </td>
+                </tr>`
+            )
+            .join("");
+    }
+
     async function cargarAdminClientes() {
         const tbody = document.getElementById("tabla-admin-clientes");
         try {
             const clientes = await apiFetch(API.clientes);
             state.clientesAdmin = clientes;
-
-            if (!clientes.length) {
-                tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">No hay clientes en clientes_completo.</td></tr>';
-                return;
+            actualizarKpisClientes(clientes);
+            renderTablaAdminClientes();
+            if (state.activeAdminTab === "admin-tab-dashboard") {
+                renderDashboardAdmin();
             }
-
-            tbody.innerHTML = clientes
-                .map(
-                    (c) => `
-                    <tr>
-                        <td>${escapeHtml(c.id)}</td>
-                        <td>${escapeHtml(c.nombre)}</td>
-                        <td>${escapeHtml(c.ciudad)}</td>
-                        <td>${escapeHtml(c.dni)}</td>
-                        <td>${escapeHtml(c.telefono)}</td>
-                        <td>${escapeHtml(c.email)}</td>
-                        <td><span class="badge ${c.rol === "ADMIN" ? "badge-orange" : "badge-teal"}">${escapeHtml(c.rol || "CLIENTE")}</span></td>
-                        <td class="actions-cell">
-                            <button type="button" class="btn btn-outline btn-sm btn-edit-cli" data-id="${escapeHtml(c.id)}">Editar</button>
-                            <button type="button" class="btn btn-danger btn-sm btn-del-cli" data-id="${escapeHtml(c.id)}">Eliminar</button>
-                        </td>
-                    </tr>`
-                )
-                .join("");
         } catch (err) {
             tbody.innerHTML = `<tr><td colspan="8" class="empty-cell">Error: ${escapeHtml(err.message)}</td></tr>`;
             showToast(err.message, "error");
@@ -636,51 +695,181 @@
         }
     }
 
-    async function cargarAdminEncomiendas() {
+    function actualizarKpisEncomiendas(encomiendas) {
+        const total = encomiendas.length;
+        const transito = encomiendas.filter((e) => e.estado === "En tránsito").length;
+        const pendientes = encomiendas.filter((e) => e.estado === "En origen" || e.estado === "En destino").length;
+        const ingresos = encomiendas.reduce((sum, e) => sum + (Number(e.costoEnvio) || 0), 0);
+
+        document.getElementById("kpi-enc-total").textContent = total;
+        document.getElementById("kpi-enc-transito").textContent = transito;
+        document.getElementById("kpi-enc-pendientes").textContent = pendientes;
+        document.getElementById("kpi-enc-ingresos").textContent = `S/ ${ingresos.toFixed(2)}`;
+        if (state.activeNodoAdmin === "reconstruida") {
+            document.getElementById("subtab-count-encomiendas").textContent = total;
+        }
+    }
+
+    function renderTablaAdminEncomiendas() {
         const tbody = document.getElementById("tabla-admin-encomiendas");
+        const countEl = document.getElementById("admin-enc-count-label");
+        const query = (document.getElementById("buscar-admin-encomiendas").value || "").trim().toLowerCase();
+
+        const filtradas = !query
+            ? state.encomiendasAdmin
+            : state.encomiendasAdmin.filter((e) =>
+                  [
+                      e.codigoSeguimiento,
+                      e.id,
+                      e.remitenteNombre,
+                      e.destinatarioNombre,
+                      e.destinatarioDni,
+                      e.descripcionPaquete,
+                      e.agenciaOrigen,
+                      e.ciudadDestino,
+                      e.estado
+                  ].some((v) => String(v || "").toLowerCase().includes(query))
+              );
+
+        countEl.textContent = `${filtradas.length} de ${state.encomiendasAdmin.length} encomiendas mostradas`;
+
+        if (!filtradas.length) {
+            tbody.innerHTML = '<tr><td colspan="10" class="empty-cell">No se encontraron encomiendas con ese criterio.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = filtradas
+            .map((e) => {
+                const estadoOptions = ["En origen", "En tránsito", "En destino", "Entregado"]
+                    .map(
+                        (opt) =>
+                            `<option value="${opt}" ${e.estado === opt ? "selected" : ""}>${opt}</option>`
+                    )
+                    .join("");
+
+                return `
+                    <tr data-id="${escapeHtml(e.id)}" data-agencia="${escapeHtml(e.agenciaOrigen)}">
+                        <td><strong>${escapeHtml(e.codigoSeguimiento || "#" + e.id)}</strong><br><small>#${escapeHtml(e.id)}</small></td>
+                        <td>${escapeHtml(e.remitenteNombre || "ID " + e.remitenteId)}</td>
+                        <td>${escapeHtml(e.destinatarioNombre)}<br><small>DNI: ${escapeHtml(e.destinatarioDni)}</small></td>
+                        <td>${escapeHtml(e.descripcionPaquete)}</td>
+                        <td><span class="badge">${escapeHtml(e.agenciaOrigen)}</span></td>
+                        <td>${escapeHtml(e.ciudadDestino)}</td>
+                        <td>
+                            <input type="number" class="inline-input input-enc-costo" step="0.01" min="0" value="${escapeHtml(formatCurrency(e.costoEnvio))}">
+                        </td>
+                        <td>
+                            <select class="inline-select select-enc-estado">${estadoOptions}</select>
+                        </td>
+                        <td>${escapeHtml(formatDate(e.fecha))}</td>
+                        <td class="actions-cell">
+                            <button type="button" class="btn btn-primary btn-sm btn-save-enc">Guardar</button>
+                            <button type="button" class="btn btn-danger btn-sm btn-del-enc">Eliminar</button>
+                        </td>
+                    </tr>`;
+            })
+            .join("");
+    }
+
+    async function cargarAdminEncomiendas(filtro = state.activeNodoAdmin) {
+        state.activeNodoAdmin = filtro || "reconstruida";
+        document.querySelectorAll("#admin-encomiendas-filters .filter-chip").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.adminNodo === state.activeNodoAdmin);
+        });
+
+        const tbody = document.getElementById("tabla-admin-encomiendas");
+        const badgeEl = document.getElementById("admin-enc-origen-badge");
+        const esReconstruida = state.activeNodoAdmin === "reconstruida";
+        const endpoint = esReconstruida
+            ? API.adminEncomiendasReconstruida
+            : API.adminEncomiendasNodo(state.activeNodoAdmin);
+        const tablaSql = esReconstruida
+            ? "encomiendas_reconstruida (UNION ALL)"
+            : `encomiendas_${state.activeNodoAdmin.toLowerCase()}`;
+
+        badgeEl.textContent = tablaSql;
+
         try {
-            const encomiendas = await apiFetch(API.encomiendas);
-
-            if (!encomiendas.length) {
-                tbody.innerHTML = '<tr><td colspan="10" class="empty-cell">No hay encomiendas registradas.</td></tr>';
-                return;
+            const encomiendas = await apiFetch(endpoint);
+            state.encomiendasAdmin = encomiendas;
+            if (esReconstruida) {
+                state.encomiendasConsolidado = encomiendas;
             }
-
-            tbody.innerHTML = encomiendas
-                .map((e) => {
-                    const estadoOptions = ["En origen", "En tránsito", "En destino", "Entregado"]
-                        .map(
-                            (opt) =>
-                                `<option value="${opt}" ${e.estado === opt ? "selected" : ""}>${opt}</option>`
-                        )
-                        .join("");
-
-                    return `
-                        <tr data-id="${escapeHtml(e.id)}" data-agencia="${escapeHtml(e.agenciaOrigen)}">
-                            <td><strong>${escapeHtml(e.codigoSeguimiento || "#" + e.id)}</strong><br><small>#${escapeHtml(e.id)}</small></td>
-                            <td>${escapeHtml(e.remitenteNombre || "ID " + e.remitenteId)}</td>
-                            <td>${escapeHtml(e.destinatarioNombre)}<br><small>DNI: ${escapeHtml(e.destinatarioDni)}</small></td>
-                            <td>${escapeHtml(e.descripcionPaquete)}</td>
-                            <td><span class="badge">${escapeHtml(e.agenciaOrigen)}</span></td>
-                            <td>${escapeHtml(e.ciudadDestino)}</td>
-                            <td>
-                                <input type="number" class="inline-input input-enc-costo" step="0.01" min="0" value="${escapeHtml(formatCurrency(e.costoEnvio))}">
-                            </td>
-                            <td>
-                                <select class="inline-select select-enc-estado">${estadoOptions}</select>
-                            </td>
-                            <td>${escapeHtml(formatDate(e.fecha))}</td>
-                            <td class="actions-cell">
-                                <button type="button" class="btn btn-primary btn-sm btn-save-enc">Guardar</button>
-                                <button type="button" class="btn btn-danger btn-sm btn-del-enc">Eliminar</button>
-                            </td>
-                        </tr>`;
-                })
-                .join("");
+            actualizarKpisEncomiendas(encomiendas);
+            renderTablaAdminEncomiendas();
         } catch (err) {
             tbody.innerHTML = `<tr><td colspan="10" class="empty-cell">Error: ${escapeHtml(err.message)}</td></tr>`;
             showToast(err.message, "error");
         }
+    }
+
+    async function cargarDashboardAdmin() {
+        try {
+            const todas = await apiFetch(API.adminEncomiendasReconstruida);
+            state.encomiendasConsolidado = todas;
+            document.getElementById("subtab-count-encomiendas").textContent = todas.length;
+            renderDashboardAdmin();
+        } catch (err) {
+            showToast(err.message, "error");
+        }
+    }
+
+    function renderDashboardAdmin() {
+        const todas = state.encomiendasConsolidado;
+        const total = todas.length;
+        const entregados = todas.filter((e) => e.estado === "Entregado").length;
+        const ingresos = todas.reduce((sum, e) => sum + (Number(e.costoEnvio) || 0), 0);
+
+        document.getElementById("dash-total-encomiendas").textContent = total;
+        document.getElementById("dash-entregados").textContent = entregados;
+        document.getElementById("dash-ingresos").textContent = `S/ ${ingresos.toFixed(2)}`;
+        document.getElementById("dash-clientes").textContent = state.clientesAdmin.length;
+
+        const agencias = ["Ica", "Lima", "Arequipa", "Cusco", "Trujillo", "Piura"];
+        const maxAg = Math.max(1, ...agencias.map((ag) => todas.filter((e) => e.agenciaOrigen === ag).length));
+        document.getElementById("dash-por-agencia").innerHTML = agencias
+            .map((ag, idx) => {
+                const items = todas.filter((e) => e.agenciaOrigen === ag);
+                const suma = items.reduce((s, e) => s + (Number(e.costoEnvio) || 0), 0);
+                const pct = Math.round((items.length / maxAg) * 100);
+                const fillClass = idx % 3 === 1 ? "fill-teal" : idx % 3 === 2 ? "fill-navy" : "";
+                return `
+                    <div class="dash-bar-item">
+                        <div class="dash-bar-meta">
+                            <span>${ag} <small>(encomiendas_${ag.toLowerCase()})</small></span>
+                            <span>${items.length} envíos · S/ ${suma.toFixed(2)}</span>
+                        </div>
+                        <div class="dash-bar-track">
+                            <div class="dash-bar-fill ${fillClass}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>`;
+            })
+            .join("");
+
+        const estados = [
+            { label: "En origen", cls: "fill-navy" },
+            { label: "En tránsito", cls: "" },
+            { label: "En destino", cls: "" },
+            { label: "Entregado", cls: "fill-teal" }
+        ];
+        const maxEst = Math.max(1, ...estados.map((st) => todas.filter((e) => e.estado === st.label).length));
+        document.getElementById("dash-por-estado").innerHTML = estados
+            .map((st) => {
+                const count = todas.filter((e) => e.estado === st.label).length;
+                const pct = Math.round((count / maxEst) * 100);
+                const share = total ? Math.round((count / total) * 100) : 0;
+                return `
+                    <div class="dash-bar-item">
+                        <div class="dash-bar-meta">
+                            <span>${st.label}</span>
+                            <span>${count} envíos (${share}%)</span>
+                        </div>
+                        <div class="dash-bar-track">
+                            <div class="dash-bar-fill ${st.cls}" style="width: ${pct}%"></div>
+                        </div>
+                    </div>`;
+            })
+            .join("");
     }
 
     async function handleActualizarEncomienda(row) {
@@ -720,105 +909,11 @@
     }
 
     // =========================================================================
-    // VISTA 4: AUDITORÍA DISTRIBUIDA (Solo Administrador)
-    // =========================================================================
-    async function cargarAuditoriaVertical() {
-        const tbPub = document.getElementById("tabla-audit-publico");
-        const tbSen = document.getElementById("tabla-audit-sensible");
-        const tbCom = document.getElementById("tabla-audit-completo");
-
-        try {
-            const data = await apiFetch(API.auditoriaVertical);
-
-            document.getElementById("count-v-publico").textContent = data.conteos?.clientes_publico ?? data.publico.length;
-            document.getElementById("count-v-sensible").textContent = data.conteos?.clientes_sensible ?? data.sensible.length;
-            document.getElementById("count-v-completo").textContent = data.conteos?.clientes_completo ?? data.completo.length;
-
-            tbPub.innerHTML = data.publico.length
-                ? data.publico
-                      .map(
-                          (c) => `<tr><td>${escapeHtml(c.id)}</td><td>${escapeHtml(c.nombre)}</td><td>${escapeHtml(c.ciudad)}</td></tr>`
-                      )
-                      .join("")
-                : '<tr><td colspan="3" class="empty-cell">Sin registros</td></tr>';
-
-            tbSen.innerHTML = data.sensible.length
-                ? data.sensible
-                      .map(
-                          (c) =>
-                              `<tr><td>${escapeHtml(c.id)}</td><td>${escapeHtml(c.dni)}</td><td>${escapeHtml(c.telefono)}</td><td>${escapeHtml(c.email)}</td><td><span class="badge ${c.rol === "ADMIN" ? "badge-orange" : "badge-teal"}">${escapeHtml(c.rol || "CLIENTE")}</span></td></tr>`
-                      )
-                      .join("")
-                : '<tr><td colspan="5" class="empty-cell">Sin registros</td></tr>';
-
-            tbCom.innerHTML = data.completo.length
-                ? data.completo
-                      .map(
-                          (c) =>
-                              `<tr><td>${escapeHtml(c.id)}</td><td>${escapeHtml(c.nombre)}</td><td>${escapeHtml(c.ciudad)}</td><td>${escapeHtml(c.dni)}</td><td>${escapeHtml(c.telefono)}</td><td>${escapeHtml(c.email)}</td><td><span class="badge ${c.rol === "ADMIN" ? "badge-orange" : "badge-teal"}">${escapeHtml(c.rol || "CLIENTE")}</span></td></tr>`
-                      )
-                      .join("")
-                : '<tr><td colspan="7" class="empty-cell">Sin registros</td></tr>';
-        } catch (err) {
-            showToast(err.message, "error");
-        }
-    }
-
-    async function cargarAuditoriaHorizontal(nodo) {
-        state.activeNodoHorizontal = nodo;
-        document.querySelectorAll("#horizontal-node-cards .node-card").forEach((btn) => {
-            btn.classList.toggle("active", btn.dataset.nodo === nodo);
-        });
-
-        const tbody = document.getElementById("tabla-audit-horizontal");
-        try {
-            const data = await apiFetch(API.auditoriaHorizontal(nodo));
-
-            if (data.conteosPorNodo) {
-                document.getElementById("count-h-ica").textContent = data.conteosPorNodo.ica ?? 0;
-                document.getElementById("count-h-lima").textContent = data.conteosPorNodo.lima ?? 0;
-                document.getElementById("count-h-arequipa").textContent = data.conteosPorNodo.arequipa ?? 0;
-                document.getElementById("count-h-cusco").textContent = data.conteosPorNodo.cusco ?? 0;
-                document.getElementById("count-h-trujillo").textContent = data.conteosPorNodo.trujillo ?? 0;
-                document.getElementById("count-h-piura").textContent = data.conteosPorNodo.piura ?? 0;
-                document.getElementById("count-h-reconstruida").textContent = data.conteosPorNodo.reconstruida ?? 0;
-            }
-
-            document.getElementById("audit-h-sql").textContent = `SELECT * FROM ${data.tablaConsultada} ORDER BY id ASC`;
-            document.getElementById("audit-h-total").textContent = `${data.total} registros`;
-
-            if (!data.registros.length) {
-                tbody.innerHTML = `<tr><td colspan="10" class="empty-cell">No hay registros en ${escapeHtml(data.tablaConsultada)}.</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = data.registros
-                .map(
-                    (e) => `
-                    <tr>
-                        <td><strong>${escapeHtml(e.codigoSeguimiento || "#" + e.id)}</strong><br><small>#${escapeHtml(e.id)}</small></td>
-                        <td>${escapeHtml(e.remitenteId)}</td>
-                        <td>${escapeHtml(e.destinatarioNombre)}</td>
-                        <td>${escapeHtml(e.destinatarioDni)}</td>
-                        <td>${escapeHtml(e.descripcionPaquete)}</td>
-                        <td><span class="badge">${escapeHtml(e.agenciaOrigen)}</span></td>
-                        <td>${escapeHtml(e.ciudadDestino)}</td>
-                        <td>${escapeHtml(formatCurrency(e.costoEnvio))}</td>
-                        <td><span class="badge ${getEstadoBadgeClass(e.estado)}">${escapeHtml(e.estado)}</span></td>
-                        <td>${escapeHtml(formatDate(e.fecha))}</td>
-                    </tr>`
-                )
-                .join("");
-        } catch (err) {
-            tbody.innerHTML = `<tr><td colspan="10" class="empty-cell">Error: ${escapeHtml(err.message)}</td></tr>`;
-            showToast(err.message, "error");
-        }
-    }
-
-    // =========================================================================
     // Inicialización de eventos
     // =========================================================================
     function initEvents() {
+        document.getElementById("btn-mobile-menu").addEventListener("click", () => toggleMobileMenu());
+
         document.querySelectorAll(".nav-tab").forEach((tab) => {
             tab.addEventListener("click", () => navigateTo(tab.dataset.view));
         });
@@ -870,7 +965,6 @@
 
         document.getElementById("btn-hero-mis-envios").addEventListener("click", () => navigateTo("vista-cliente"));
         document.getElementById("btn-hero-admin").addEventListener("click", () => navigateTo("vista-admin"));
-        document.getElementById("btn-hero-auditoria").addEventListener("click", () => navigateTo("vista-auditoria"));
 
         document.getElementById("switch-to-registro").addEventListener("click", () => openModal("modal-registro"));
         document.getElementById("switch-to-login").addEventListener("click", () => openModal("modal-login"));
@@ -896,9 +990,20 @@
         document.getElementById("enc-tipo").addEventListener("change", actualizarTarifaFormularioEnvio);
         document.getElementById("btn-refrescar-mis-envios").addEventListener("click", cargarMisEnvios);
 
-        // Panel Admin
+        // Panel Admin (sub-tabs + buscadores + filtros por partición)
+        document.querySelectorAll("#admin-subnav .admin-subtab").forEach((btn) => {
+            btn.addEventListener("click", () => switchAdminTab(btn.dataset.adminTab));
+        });
+        document.getElementById("buscar-admin-clientes").addEventListener("input", renderTablaAdminClientes);
+        document.getElementById("buscar-admin-encomiendas").addEventListener("input", renderTablaAdminEncomiendas);
         document.getElementById("btn-refrescar-admin-clientes").addEventListener("click", cargarAdminClientes);
-        document.getElementById("btn-refrescar-admin-encomiendas").addEventListener("click", cargarAdminEncomiendas);
+        document.getElementById("btn-refrescar-admin-encomiendas").addEventListener("click", () => cargarAdminEncomiendas());
+        document.getElementById("admin-encomiendas-filters").addEventListener("click", (event) => {
+            const btn = event.target.closest(".filter-chip");
+            if (btn) {
+                cargarAdminEncomiendas(btn.dataset.adminNodo);
+            }
+        });
         document.getElementById("form-editar-cliente").addEventListener("submit", handleEditarCliente);
         document.getElementById("btn-cancelar-edit-cliente").addEventListener("click", cerrarFormularioEditarCliente);
 
@@ -921,15 +1026,6 @@
                 handleActualizarEncomienda(row);
             } else if (event.target.closest(".btn-del-enc")) {
                 handleEliminarEncomienda(row);
-            }
-        });
-
-        // Auditoría
-        document.getElementById("btn-refrescar-vertical").addEventListener("click", cargarAuditoriaVertical);
-        document.getElementById("horizontal-node-cards").addEventListener("click", (event) => {
-            const card = event.target.closest(".node-card");
-            if (card) {
-                cargarAuditoriaHorizontal(card.dataset.nodo);
             }
         });
     }

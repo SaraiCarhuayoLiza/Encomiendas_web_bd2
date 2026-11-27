@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=6">
+    <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
     <!-- ====================================================================
@@ -37,39 +37,45 @@
                 </span>
             </a>
 
-            <!-- Navegación principal (5 páginas públicas + pestañas por rol) -->
-            <nav class="main-nav" aria-label="Navegación principal">
-                <button type="button" class="nav-tab active" data-view="vista-inicio">Inicio</button>
-                <button type="button" class="nav-tab" data-view="vista-rastrea">Rastrea</button>
-                <button type="button" class="nav-tab" data-view="vista-agencias">Agencias</button>
-                <button type="button" class="nav-tab" data-view="vista-tarifario">Tarifario</button>
-                <button type="button" class="nav-tab" data-view="vista-contacto">Contacto</button>
+            <!-- Botón menú móvil (visible en pantallas <= 960px) -->
+            <button type="button" class="menu-toggle" id="btn-mobile-menu" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="header-drawer">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
 
-                <!-- Pestañas visibles solo al iniciar sesión según rol -->
-                <button type="button" class="nav-tab nav-tab-role hidden" id="tab-cliente" data-view="vista-cliente">
-                    Mis Envíos
-                </button>
-                <button type="button" class="nav-tab nav-tab-role hidden" id="tab-admin" data-view="vista-admin">
-                    Panel Admin
-                </button>
-                <button type="button" class="nav-tab nav-tab-role hidden" id="tab-auditoria" data-view="vista-auditoria">
-                    Auditoría
-                </button>
-            </nav>
+            <div class="header-drawer" id="header-drawer">
+                <!-- Navegación principal (5 páginas públicas + pestañas por rol) -->
+                <nav class="main-nav" aria-label="Navegación principal">
+                    <button type="button" class="nav-tab active" data-view="vista-inicio">Inicio</button>
+                    <button type="button" class="nav-tab" data-view="vista-rastrea">Rastrea</button>
+                    <button type="button" class="nav-tab" data-view="vista-agencias">Agencias</button>
+                    <button type="button" class="nav-tab" data-view="vista-tarifario">Tarifario</button>
+                    <button type="button" class="nav-tab" data-view="vista-contacto">Contacto</button>
 
-            <!-- Botones de cuenta (Visitante vs Sesión iniciada) -->
-            <div class="header-auth">
-                <div id="auth-guest-actions" class="auth-actions">
-                    <button type="button" id="btn-open-registro" class="btn btn-cta-outline btn-sm">Registrarse</button>
-                    <button type="button" id="btn-open-login" class="btn btn-cta btn-sm">Iniciar sesión</button>
-                </div>
-                <div id="auth-user-actions" class="auth-actions hidden">
-                    <div class="user-chip">
-                        <span class="user-role-dot" id="user-role-dot"></span>
-                        <span id="user-chip-name">Usuario</span>
-                        <span class="user-chip-role" id="user-chip-role">Cliente</span>
+                    <!-- Pestañas visibles solo al iniciar sesión según rol -->
+                    <button type="button" class="nav-tab nav-tab-role hidden" id="tab-cliente" data-view="vista-cliente">
+                        Mis Envíos
+                    </button>
+                    <button type="button" class="nav-tab nav-tab-role hidden" id="tab-admin" data-view="vista-admin">
+                        Panel Admin
+                    </button>
+                </nav>
+
+                <!-- Botones de cuenta (Visitante vs Sesión iniciada) -->
+                <div class="header-auth">
+                    <div id="auth-guest-actions" class="auth-actions">
+                        <button type="button" id="btn-open-registro" class="btn btn-cta-outline btn-sm">Registrarse</button>
+                        <button type="button" id="btn-open-login" class="btn btn-cta btn-sm">Iniciar sesión</button>
                     </div>
-                    <button type="button" id="btn-logout" class="btn btn-outline btn-sm">Salir</button>
+                    <div id="auth-user-actions" class="auth-actions hidden">
+                        <div class="user-chip">
+                            <span class="user-role-dot" id="user-role-dot"></span>
+                            <span id="user-chip-name">Usuario</span>
+                            <span class="user-chip-role" id="user-chip-role">Cliente</span>
+                        </div>
+                        <button type="button" id="btn-logout" class="btn btn-outline btn-sm">Salir</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -116,8 +122,8 @@
                                 Abrir Panel Admin
                                 <span class="btn-arrow" aria-hidden="true">→</span>
                             </button>
-                            <button type="button" id="btn-hero-auditoria" class="btn btn-cta-outline">
-                                Ver Auditoría
+                            <button type="button" class="btn btn-cta-outline" data-go-view="vista-rastrea">
+                                Rastrear Paquete
                             </button>
                         </div>
                     </div>
@@ -816,289 +822,409 @@
              VISTA PRIVADA: ADMINISTRADOR (Solo rol ADMIN)
         ================================================================ -->
         <section id="vista-admin" class="view-section">
-            <div class="section-banner">
-                <div>
-                    <span class="section-eyebrow">Acceso Exclusivo Administrador</span>
-                    <h2><span class="title-light">Panel de</span> <span class="title-bold">Clientes y Encomiendas</span></h2>
-                    <p>Control total sobre <code>clientes_completo</code> (fragmentación vertical) y las particiones de <code>encomiendas</code>.</p>
-                </div>
+            <!-- Barra de opciones del Panel Admin (estilo segmented bar) -->
+            <div class="admin-subnav" id="admin-subnav" role="tablist" aria-label="Opciones del panel administrador">
+                <button type="button" class="admin-subtab active" data-admin-tab="admin-tab-encomiendas" role="tab" aria-selected="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                        <line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                    <span>Encomiendas</span>
+                    <span class="subtab-count" id="subtab-count-encomiendas">0</span>
+                </button>
+                <button type="button" class="admin-subtab" data-admin-tab="admin-tab-clientes" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Clientes</span>
+                    <span class="subtab-count subtab-count-teal" id="subtab-count-clientes">0</span>
+                </button>
+                <button type="button" class="admin-subtab" data-admin-tab="admin-tab-dashboard" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="20" x2="18" y2="10"/>
+                        <line x1="12" y1="20" x2="12" y2="4"/>
+                        <line x1="6" y1="20" x2="6" y2="14"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </button>
             </div>
 
-            <article class="card">
-                <div class="card-header-row">
-                    <div>
-                        <h3>Lista Completa de Clientes (<code>clientes_completo</code>)</h3>
-                        <p class="card-hint">Editar actualiza ambas tablas en <code>@Transactional</code>; eliminar borra desde <code>clientes_publico</code> con <code>ON DELETE CASCADE</code>.</p>
+            <!-- ============================================================
+                 SUB-SECCIÓN ADMIN 1: ENCOMIENDAS
+            ============================================================ -->
+            <div id="admin-tab-encomiendas" class="admin-panel-view active">
+                <article class="card admin-summary-card">
+                    <div class="admin-summary-head">
+                        <span class="summary-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                                <line x1="12" y1="22.08" x2="12" y2="12"/>
+                            </svg>
+                        </span>
+                        <h3>Gestión de encomiendas</h3>
                     </div>
-                    <button type="button" id="btn-refrescar-admin-clientes" class="btn btn-outline btn-sm">Actualizar</button>
-                </div>
+                    <p class="admin-summary-desc">
+                        Consulta directamente cada partición física por agencia o consolida toda la red nacional mediante la reconstrucción <code>UNION ALL</code>.
+                    </p>
 
-                <form id="form-editar-cliente" class="edit-box hidden">
-                    <div class="edit-box-header">
-                        <strong>Editando Cliente #<span id="edit-cli-id-label"></span></strong>
-                        <button type="button" id="btn-cancelar-edit-cliente" class="btn btn-outline btn-sm">Cancelar</button>
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span class="kpi-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong class="kpi-value" id="kpi-enc-total">0</strong>
+                                <span class="kpi-label">Encomiendas en vista</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-icon kpi-icon-gold" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="1" y="3" width="15" height="13"/>
+                                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/>
+                                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                                    <circle cx="18.5" cy="18.5" r="2.5"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong class="kpi-value" id="kpi-enc-transito">0</strong>
+                                <span class="kpi-label">En tránsito</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-icon kpi-icon-orange" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong class="kpi-value" id="kpi-enc-pendientes">0</strong>
+                                <span class="kpi-label">En origen / destino</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="1" x2="12" y2="23"/>
+                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong class="kpi-value" id="kpi-enc-ingresos">S/ 0.00</strong>
+                                <span class="kpi-label">Recaudación total</span>
+                            </div>
+                        </div>
                     </div>
-                    <input type="hidden" id="edit-cli-id">
-                    <div class="form-row-three">
-                        <div class="form-group">
-                            <label for="edit-cli-nombre">Nombre</label>
-                            <input type="text" id="edit-cli-nombre" maxlength="120" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="edit-cli-ciudad">Ciudad</label>
-                            <input type="text" id="edit-cli-ciudad" maxlength="80" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="edit-cli-dni">DNI</label>
-                            <input type="text" id="edit-cli-dni" pattern="[0-9]{8}" maxlength="8" required>
-                        </div>
-                    </div>
-                    <div class="form-row-three">
-                        <div class="form-group">
-                            <label for="edit-cli-telefono">Teléfono</label>
-                            <input type="text" id="edit-cli-telefono" maxlength="20" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="edit-cli-email">Email</label>
-                            <input type="email" id="edit-cli-email" maxlength="150" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="edit-cli-rol">Rol en BD</label>
-                            <select id="edit-cli-rol" required>
-                                <option value="CLIENTE">CLIENTE</option>
-                                <option value="ADMIN">ADMIN</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="edit-box-actions">
-                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-                    </div>
-                </form>
+                </article>
 
-                <div class="table-wrapper">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Nombre</th>
-                                <th>Ciudad</th>
-                                <th>DNI</th>
-                                <th>Teléfono</th>
-                                <th>Email</th>
-                                <th>Rol</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabla-admin-clientes">
-                            <tr><td colspan="8" class="empty-cell">Inicia sesión como Administrador para ver clientes.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </article>
-
-            <article class="card">
-                <div class="card-header-row">
-                    <div>
-                        <h3>Lista Completa de Encomiendas</h3>
-                        <p class="card-hint">Actualiza estado o costo de envío, o elimina usando la clave compuesta <code>(id, agencia_origen)</code>.</p>
+                <article class="card">
+                    <div class="list-toolbar">
+                        <div class="list-toolbar-title">
+                            <span class="summary-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="8" y1="6" x2="21" y2="6"/>
+                                    <line x1="8" y1="12" x2="21" y2="12"/>
+                                    <line x1="8" y1="18" x2="21" y2="18"/>
+                                    <line x1="3" y1="6" x2="3.01" y2="6"/>
+                                    <line x1="3" y1="12" x2="3.01" y2="12"/>
+                                    <line x1="3" y1="18" x2="3.01" y2="18"/>
+                                </svg>
+                            </span>
+                            <h3>Lista encomiendas</h3>
+                        </div>
+                        <div class="list-toolbar-actions">
+                            <input type="search" id="buscar-admin-encomiendas" class="search-pill-input" placeholder="Buscar código, destinatario o DNI...">
+                            <button type="button" id="btn-refrescar-admin-encomiendas" class="btn btn-outline btn-sm">Actualizar</button>
+                        </div>
                     </div>
-                    <button type="button" id="btn-refrescar-admin-encomiendas" class="btn btn-outline btn-sm">Actualizar</button>
-                </div>
-                <div class="table-wrapper">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Remitente</th>
-                                <th>Destinatario</th>
-                                <th>Descripción</th>
-                                <th>Origen</th>
-                                <th>Destino</th>
-                                <th>Costo (S/)</th>
-                                <th>Estado</th>
-                                <th>Fecha</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabla-admin-encomiendas">
-                            <tr><td colspan="10" class="empty-cell">Inicia sesión como Administrador para ver encomiendas.</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </article>
-        </section>
 
-        <!-- ================================================================
-             VISTA PRIVADA: AUDITORÍA DISTRIBUIDA (Solo rol ADMIN)
-        ================================================================ -->
-        <section id="vista-auditoria" class="view-section">
-            <div class="section-banner section-banner-audit">
-                <div>
-                    <span class="section-eyebrow eyebrow-teal">Demostración Técnica en Vivo · Solo Administrador</span>
-                    <h2><span class="title-light">Auditoría de</span> <span class="title-bold">Base de Datos Distribuida</span></h2>
-                    <p>Inspección directa en PostgreSQL / Supabase de fragmentación vertical (<code>JOIN</code>) y fragmentación horizontal (<code>PARTITION BY LIST</code> + <code>UNION ALL</code>).</p>
-                </div>
+                    <!-- 7 botones de filtro: 6 particiones físicas + Reconstrucción UNION ALL -->
+                    <div class="admin-node-filter-bar" id="admin-encomiendas-filters" role="group" aria-label="Filtrar encomiendas por nodo físico o reconstrucción">
+                        <button type="button" class="filter-chip" data-admin-nodo="Ica">Ica</button>
+                        <button type="button" class="filter-chip" data-admin-nodo="Lima">Lima</button>
+                        <button type="button" class="filter-chip" data-admin-nodo="Arequipa">Arequipa</button>
+                        <button type="button" class="filter-chip" data-admin-nodo="Cusco">Cusco</button>
+                        <button type="button" class="filter-chip" data-admin-nodo="Trujillo">Trujillo</button>
+                        <button type="button" class="filter-chip" data-admin-nodo="Piura">Piura</button>
+                        <button type="button" class="filter-chip filter-chip-all active" data-admin-nodo="reconstruida">Todas las agencias (Reconstrucción UNION ALL)</button>
+                    </div>
+
+                    <div class="admin-query-meta">
+                        <span class="badge badge-teal" id="admin-enc-origen-badge">encomiendas_reconstruida</span>
+                        <span id="admin-enc-count-label">0 encomiendas mostradas</span>
+                    </div>
+
+                    <div class="table-wrapper table-scroll-box">
+                        <table class="clean-admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Código</th>
+                                    <th>Remitente</th>
+                                    <th>Destinatario</th>
+                                    <th>Descripción</th>
+                                    <th>Origen</th>
+                                    <th>Destino</th>
+                                    <th>Costo (S/)</th>
+                                    <th>Estado</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-admin-encomiendas">
+                                <tr><td colspan="10" class="empty-cell">Inicia sesión como Administrador para ver encomiendas.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
             </div>
 
-            <article class="card">
-                <div class="card-header-row">
-                    <div>
-                        <h3>1. Fragmentación Vertical (Clientes)</h3>
-                        <p class="card-hint">Comparación lado a lado de las dos tablas físicas y la reconstrucción lógica mediante <code>INNER JOIN</code>.</p>
+            <!-- ============================================================
+                 SUB-SECCIÓN ADMIN 2: CLIENTES
+            ============================================================ -->
+            <div id="admin-tab-clientes" class="admin-panel-view">
+                <article class="card admin-summary-card">
+                    <div class="admin-summary-head">
+                        <span class="summary-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                            </svg>
+                        </span>
+                        <h3>Clientes registrados</h3>
                     </div>
-                    <button type="button" id="btn-refrescar-vertical" class="btn btn-teal btn-sm">Consultar en vivo</button>
-                </div>
+                    <p class="admin-summary-desc">
+                        Cuentas registradas en RutaSur reconstruidas desde sus datos públicos y sensibles. Permite editar información o gestionar roles.
+                    </p>
 
-                <div class="grid-three-col">
-                    <div class="audit-panel panel-gold">
-                        <div class="audit-panel-header">
-                            <h4><code>clientes_publico</code></h4>
-                            <span class="badge badge-gold" id="count-v-publico">0</span>
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span class="kpi-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong class="kpi-value" id="kpi-cli-total">0</strong>
+                                <span class="kpi-label">Cuentas en total</span>
+                            </div>
                         </div>
-                        <p class="sql-preview">SELECT * FROM clientes_publico</p>
-                        <div class="table-wrapper">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Nombre</th>
-                                        <th>Ciudad</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tabla-audit-publico"></tbody>
-                            </table>
+                        <div class="kpi-card">
+                            <span class="kpi-icon kpi-icon-gold" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <line x1="19" y1="8" x2="19" y2="14"/>
+                                    <line x1="22" y1="11" x2="16" y2="11"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong class="kpi-value" id="kpi-cli-clientes">0</strong>
+                                <span class="kpi-label">Rol cliente</span>
+                            </div>
                         </div>
-                    </div>
-
-                    <div class="audit-panel panel-orange">
-                        <div class="audit-panel-header">
-                            <h4><code>clientes_sensible</code></h4>
-                            <span class="badge badge-orange" id="count-v-sensible">0</span>
+                        <div class="kpi-card">
+                            <span class="kpi-icon kpi-icon-orange" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong class="kpi-value" id="kpi-cli-admins">0</strong>
+                                <span class="kpi-label">Administradores</span>
+                            </div>
                         </div>
-                        <p class="sql-preview">SELECT * FROM clientes_sensible</p>
-                        <div class="table-wrapper">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>DNI</th>
-                                        <th>Teléfono</th>
-                                        <th>Email</th>
-                                        <th>Rol</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tabla-audit-sensible"></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="audit-panel panel-teal">
-                        <div class="audit-panel-header">
-                            <h4><code>clientes_completo</code> (JOIN)</h4>
-                            <span class="badge badge-teal" id="count-v-completo">0</span>
-                        </div>
-                        <p class="sql-preview">SELECT * FROM clientes_completo</p>
-                        <div class="table-wrapper">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>ID</th>
-                                        <th>Nombre</th>
-                                        <th>Ciudad</th>
-                                        <th>DNI</th>
-                                        <th>Teléfono</th>
-                                        <th>Email</th>
-                                        <th>Rol</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="tabla-audit-completo"></tbody>
-                            </table>
+                        <div class="kpi-card">
+                            <span class="kpi-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                    <circle cx="12" cy="10" r="3"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong class="kpi-value" id="kpi-cli-ciudades">0</strong>
+                                <span class="kpi-label">Ciudades cubiertas</span>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </article>
+                </article>
 
-            <article class="card">
-                <div class="card-header-row">
-                    <div>
-                        <h3>2. Fragmentación Horizontal (Encomiendas por Agencia)</h3>
-                        <p class="card-hint">Selecciona cada partición física o la vista de completitud <code>UNION ALL</code> para verificar la distribución de registros.</p>
+                <article class="card">
+                    <div class="list-toolbar">
+                        <div class="list-toolbar-title">
+                            <span class="summary-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                </svg>
+                            </span>
+                            <h3>Lista clientes</h3>
+                        </div>
+                        <div class="list-toolbar-actions">
+                            <input type="search" id="buscar-admin-clientes" class="search-pill-input" placeholder="Buscar cliente, DNI o celular...">
+                            <button type="button" id="btn-refrescar-admin-clientes" class="btn btn-outline btn-sm">Actualizar</button>
+                        </div>
                     </div>
-                </div>
 
-                <div class="node-selector" id="horizontal-node-cards">
-                    <button type="button" class="node-card node-ica" data-nodo="ica">
-                        <span class="node-label">Partición Física</span>
-                        <span class="node-title">Nodo Ica</span>
-                        <code class="node-table">encomiendas_ica</code>
-                        <strong class="node-count" id="count-h-ica">0</strong>
-                    </button>
-                    <button type="button" class="node-card node-lima" data-nodo="lima">
-                        <span class="node-label">Partición Física</span>
-                        <span class="node-title">Nodo Lima</span>
-                        <code class="node-table">encomiendas_lima</code>
-                        <strong class="node-count" id="count-h-lima">0</strong>
-                    </button>
-                    <button type="button" class="node-card node-arequipa" data-nodo="arequipa">
-                        <span class="node-label">Partición Física</span>
-                        <span class="node-title">Nodo Arequipa</span>
-                        <code class="node-table">encomiendas_arequipa</code>
-                        <strong class="node-count" id="count-h-arequipa">0</strong>
-                    </button>
-                    <button type="button" class="node-card node-cusco" data-nodo="cusco">
-                        <span class="node-label">Partición Física</span>
-                        <span class="node-title">Nodo Cusco</span>
-                        <code class="node-table">encomiendas_cusco</code>
-                        <strong class="node-count" id="count-h-cusco">0</strong>
-                    </button>
-                    <button type="button" class="node-card node-trujillo" data-nodo="trujillo">
-                        <span class="node-label">Partición Física</span>
-                        <span class="node-title">Nodo Trujillo</span>
-                        <code class="node-table">encomiendas_trujillo</code>
-                        <strong class="node-count" id="count-h-trujillo">0</strong>
-                    </button>
-                    <button type="button" class="node-card node-piura" data-nodo="piura">
-                        <span class="node-label">Partición Física</span>
-                        <span class="node-title">Nodo Piura</span>
-                        <code class="node-table">encomiendas_piura</code>
-                        <strong class="node-count" id="count-h-piura">0</strong>
-                    </button>
-                    <button type="button" class="node-card node-all active" data-nodo="reconstruida">
-                        <span class="node-label">Vista de Completitud</span>
-                        <span class="node-title">Reconstruida (UNION ALL)</span>
-                        <code class="node-table">encomiendas_reconstruida</code>
-                        <strong class="node-count" id="count-h-reconstruida">0</strong>
-                    </button>
-                </div>
+                    <form id="form-editar-cliente" class="edit-box hidden">
+                        <div class="edit-box-header">
+                            <strong>Editando Cliente #<span id="edit-cli-id-label"></span></strong>
+                            <button type="button" id="btn-cancelar-edit-cliente" class="btn btn-outline btn-sm">Cancelar</button>
+                        </div>
+                        <input type="hidden" id="edit-cli-id">
+                        <div class="form-row-three">
+                            <div class="form-group">
+                                <label for="edit-cli-nombre">Nombre</label>
+                                <input type="text" id="edit-cli-nombre" maxlength="120" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-cli-ciudad">Ciudad</label>
+                                <input type="text" id="edit-cli-ciudad" maxlength="80" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-cli-dni">DNI</label>
+                                <input type="text" id="edit-cli-dni" pattern="[0-9]{8}" maxlength="8" required>
+                            </div>
+                        </div>
+                        <div class="form-row-three">
+                            <div class="form-group">
+                                <label for="edit-cli-telefono">Teléfono</label>
+                                <input type="text" id="edit-cli-telefono" maxlength="20" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-cli-email">Email</label>
+                                <input type="email" id="edit-cli-email" maxlength="150" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="edit-cli-rol">Rol en BD</label>
+                                <select id="edit-cli-rol" required>
+                                    <option value="CLIENTE">CLIENTE</option>
+                                    <option value="ADMIN">ADMIN</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="edit-box-actions">
+                            <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                        </div>
+                    </form>
 
-                <div class="sql-banner">
-                    <span class="sql-tag">SQL EN VIVO</span>
-                    <code id="audit-h-sql">SELECT * FROM encomiendas_reconstruida</code>
-                    <span id="audit-h-total" class="sql-count">0 registros</span>
-                </div>
+                    <div class="table-wrapper table-scroll-box">
+                        <table class="clean-admin-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nombre</th>
+                                    <th>Ciudad</th>
+                                    <th>DNI</th>
+                                    <th>Teléfono</th>
+                                    <th>Email</th>
+                                    <th>Rol</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabla-admin-clientes">
+                                <tr><td colspan="8" class="empty-cell">Inicia sesión como Administrador para ver clientes.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </article>
+            </div>
 
-                <div class="table-wrapper">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Código</th>
-                                <th>Remitente ID</th>
-                                <th>Destinatario</th>
-                                <th>DNI Dest.</th>
-                                <th>Descripción</th>
-                                <th>Origen</th>
-                                <th>Destino</th>
-                                <th>Costo (S/)</th>
-                                <th>Estado</th>
-                                <th>Fecha</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tabla-audit-horizontal">
-                            <tr><td colspan="10" class="empty-cell">Selecciona un nodo para consultar...</td></tr>
-                        </tbody>
-                    </table>
+            <!-- ============================================================
+                 SUB-SECCIÓN ADMIN 3: DASHBOARD OPERATIVO
+            ============================================================ -->
+            <div id="admin-tab-dashboard" class="admin-panel-view">
+                <article class="card admin-summary-card">
+                    <div class="admin-summary-head">
+                        <span class="summary-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="20" x2="18" y2="10"/>
+                                <line x1="12" y1="20" x2="12" y2="4"/>
+                                <line x1="6" y1="20" x2="6" y2="14"/>
+                            </svg>
+                        </span>
+                        <h3>Dashboard operativo nacional</h3>
+                    </div>
+                    <p class="admin-summary-desc">
+                        Consolidado en tiempo real de las 6 agencias físicas (reconstrucción <code>UNION ALL</code>) y estado de la operación.
+                    </p>
+
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <span class="kpi-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong class="kpi-value" id="dash-total-encomiendas">0</strong>
+                                <span class="kpi-label">Envíos totales</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-icon kpi-icon-gold" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong class="kpi-value" id="dash-entregados">0</strong>
+                                <span class="kpi-label">Entregados</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-icon kpi-icon-orange" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="1" x2="12" y2="23"/>
+                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong class="kpi-value" id="dash-ingresos">S/ 0.00</strong>
+                                <span class="kpi-label">Facturación red</span>
+                            </div>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                    <circle cx="9" cy="7" r="4"/>
+                                </svg>
+                            </span>
+                            <div>
+                                <strong class="kpi-value" id="dash-clientes">0</strong>
+                                <span class="kpi-label">Clientes activos</span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <div class="grid-two-col">
+                    <article class="card">
+                        <h3>Distribución por agencia (6 nodos físicos)</h3>
+                        <p class="card-hint">Volumen de envíos y recaudación por partición horizontal.</p>
+                        <div id="dash-por-agencia" class="dash-bars-list"></div>
+                    </article>
+
+                    <article class="card">
+                        <h3>Distribución por estado de envío</h3>
+                        <p class="card-hint">Seguimiento consolidado de los 4 estados operativos.</p>
+                        <div id="dash-por-estado" class="dash-bars-list"></div>
+                    </article>
                 </div>
-            </article>
+            </div>
         </section>
     </main>
 
@@ -1195,6 +1321,6 @@
         </div>
     </footer>
 
-    <script src="app.js?v=6"></script>
+    <script src="app.js?v=11"></script>
 </body>
 </html>
