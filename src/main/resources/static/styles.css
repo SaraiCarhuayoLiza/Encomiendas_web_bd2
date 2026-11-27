@@ -749,6 +749,7 @@ tbody tr:hover {
     color: #0E776E;
 }
 
+.status-origen,
 .status-agencia {
     background-color: rgba(29, 53, 87, 0.11);
     color: var(--navy);
@@ -757,6 +758,11 @@ tbody tr:hover {
 .status-transito {
     background-color: rgba(251, 133, 0, 0.15);
     color: #C25E00;
+}
+
+.status-destino {
+    background-color: rgba(255, 183, 3, 0.24);
+    color: #8A5200;
 }
 
 .status-entregado {
@@ -919,35 +925,44 @@ tbody tr:hover {
     color: var(--navy);
 }
 
-.node-ica {
+.node-ica,
+.node-cusco {
     border-left: 4px solid var(--orange);
 }
-.node-ica .node-count {
+.node-ica .node-count,
+.node-cusco .node-count {
     color: var(--orange);
 }
-.node-ica.active {
+.node-ica.active,
+.node-cusco.active {
     border-color: var(--orange);
     background-color: #FFF7EE;
 }
 
-.node-lima {
+.node-lima,
+.node-trujillo {
     border-left: 4px solid var(--teal);
 }
-.node-lima .node-count {
+.node-lima .node-count,
+.node-trujillo .node-count {
     color: var(--teal-dark);
 }
-.node-lima.active {
+.node-lima.active,
+.node-trujillo.active {
     border-color: var(--teal);
     background-color: #EEFBFA;
 }
 
-.node-arequipa {
+.node-arequipa,
+.node-piura {
     border-left: 4px solid var(--amber);
 }
-.node-arequipa .node-count {
+.node-arequipa .node-count,
+.node-piura .node-count {
     color: #D48800;
 }
-.node-arequipa.active {
+.node-arequipa.active,
+.node-piura.active {
     border-color: var(--amber);
     background-color: #FFFBE8;
 }
@@ -1304,8 +1319,8 @@ tbody tr:hover {
 
 .tracking-stepper {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 0.75rem;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.65rem;
     margin-bottom: 1.25rem;
     padding-bottom: 1.1rem;
     border-bottom: 1px dashed #D5E2EE;
@@ -1383,15 +1398,18 @@ tbody tr:hover {
     border-top: 4px solid var(--navy);
 }
 
-.agency-ica {
+.agency-ica,
+.agency-cusco {
     border-top-color: var(--orange);
 }
 
-.agency-lima {
+.agency-lima,
+.agency-trujillo {
     border-top-color: var(--teal);
 }
 
-.agency-arequipa {
+.agency-arequipa,
+.agency-piura {
     border-top-color: var(--amber);
 }
 

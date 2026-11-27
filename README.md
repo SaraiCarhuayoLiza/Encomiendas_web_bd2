@@ -4,7 +4,7 @@ Aplicación web Full-Stack desarrollada con **Java 21**, **Spring Boot 3.3.5**, 
 
 Implementa arquitectura distribuida en base de datos:
 - **Fragmentación Vertical (`clientes`)**: `clientes_publico` + `clientes_sensible` (`ON DELETE CASCADE`) reconstruidas mediante la vista `clientes_completo` (`INNER JOIN`).
-- **Fragmentación Horizontal (`encomiendas`)**: tabla particionada `PARTITION BY LIST (agencia_origen)` en `encomiendas_ica`, `encomiendas_lima` y `encomiendas_arequipa`, reconstruida mediante la vista `encomiendas_reconstruida` (`UNION ALL`).
+- **Fragmentación Horizontal (`encomiendas`)**: tabla particionada `PARTITION BY LIST (agencia_origen)` en 6 nodos (`encomiendas_ica`, `encomiendas_lima`, `encomiendas_arequipa`, `encomiendas_cusco`, `encomiendas_trujillo` y `encomiendas_piura`), reconstruida mediante la vista `encomiendas_reconstruida` (`UNION ALL`).
 
 ---
 

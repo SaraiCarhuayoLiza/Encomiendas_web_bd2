@@ -1,37 +1,175 @@
 -- ============================================================================
--- RutaSur - Datos de prueba (Seed)
--- Nota: los usuarios semilla sin password_hash pueden iniciar sesion con su
--- email + DNI, o puedes registrarte desde la web con tu propia contraseña.
+-- RutaSur - Datos de Prueba (50 Clientes y 50 Encomiendas en 6 Agencias)
+-- Credenciales de prueba (hashes PBKDF2WithHmacSHA256 reales con salt unico):
+--   Admin    : admin@rutasur.pe          / admin123
+--   Clientes : carlos.mendoza@gmail.com  / cliente123 (y demas clientes)
 -- ============================================================================
 
+BEGIN;
+
 INSERT INTO clientes_publico (id, nombre, ciudad) VALUES
-    (1, 'María Fernanda Quispe', 'Ica'),
-    (2, 'Carlos Alberto Mendoza', 'Lima'),
-    (3, 'Lucía Valeria Paredes', 'Arequipa'),
-    (4, 'Jorge Luis Huamán', 'Ica'),
-    (5, 'Administrador RutaSur', 'Lima')
-ON CONFLICT (id) DO NOTHING;
+(1, 'Saraí Carhuayoliza', 'Ica'),
+(2, 'Carlos Mendoza Ríos', 'Lima'),
+(3, 'Valeria Quispe Mamani', 'Arequipa'),
+(4, 'Jorge Luis Paredes', 'Ica'),
+(5, 'Lucía Huamán Condori', 'Cusco'),
+(6, 'Fernando Castillo Alva', 'Trujillo'),
+(7, 'Gabriela Chero Sernaqué', 'Piura'),
+(8, 'Andrea Morales Gutiérrez', 'Ica'),
+(9, 'Luis Enrique Torres Vega', 'Lima'),
+(10, 'Camila Rojas Benítez', 'Arequipa'),
+(11, 'Diego Alonso Flores Díaz', 'Cusco'),
+(12, 'Sofía Herrera Saldaña', 'Trujillo'),
+(13, 'Renato Navarro Córdova', 'Piura'),
+(14, 'Mariana Delgado Soto', 'Ica'),
+(15, 'Sebastián Castro Ruiz', 'Lima'),
+(16, 'Paula Vargas Chávez', 'Arequipa'),
+(17, 'Mateo Sánchez Aguilar', 'Cusco'),
+(18, 'Antonella Cruz León', 'Trujillo'),
+(19, 'Bruno Medina Espinoza', 'Piura'),
+(20, 'Daniela Silva Romero', 'Ica'),
+(21, 'Rodrigo Peña Campos', 'Lima'),
+(22, 'Ximena Salazar Ortiz', 'Arequipa'),
+(23, 'Nicolás Guzmán Luna', 'Cusco'),
+(24, 'Fiorella Reyes Bautista', 'Trujillo'),
+(25, 'Alonso Cabrera Juárez', 'Piura'),
+(26, 'Milagros Ramos Vásquez', 'Ica'),
+(27, 'Gino Contreras Pacheco', 'Lima'),
+(28, 'Estefanía Núñez Morales', 'Arequipa'),
+(29, 'Álvaro Cárdenas Huerta', 'Cusco'),
+(30, 'Kiara Mendoza Acosta', 'Trujillo'),
+(31, 'Fabián Ortega Carrillo', 'Piura'),
+(32, 'Claudia Escobar Peña', 'Ica'),
+(33, 'Martín Lozano Rivera', 'Lima'),
+(34, 'Natalia Ponce Cáceres', 'Arequipa'),
+(35, 'Ignacio Valdivia Zúñiga', 'Cusco'),
+(36, 'Alejandra Montoya Vera', 'Trujillo'),
+(37, 'Héctor Palacios Farfán', 'Piura'),
+(38, 'Brenda Villanueva Arce', 'Ica'),
+(39, 'Oscar Figueroa Molina', 'Lima'),
+(40, 'Romina Guevara Lozano', 'Arequipa'),
+(41, 'César Tapia Domínguez', 'Cusco'),
+(42, 'Pamela Miranda Quiroz', 'Trujillo'),
+(43, 'Kevin Alarcón Benavides', 'Piura'),
+(44, 'Melissa Bravo Cordero', 'Ica'),
+(45, 'Eduardo Luján Paredes', 'Lima'),
+(46, 'Ariana Solís Peralta', 'Arequipa'),
+(47, 'Gonzalo Mejía Cornejo', 'Cusco'),
+(48, 'Tatiana Barrios Ibáñez', 'Trujillo'),
+(49, 'Cristian Vílchez Seminario', 'Piura'),
+(50, 'Rosa María Campos Tello', 'Ica');
 
-INSERT INTO clientes_sensible (id, dni, telefono, email, rol) VALUES
-    (1, '71234561', '956112233', 'maria.quispe@rutasur.pe', 'CLIENTE'),
-    (2, '45678912', '987654321', 'carlos.mendoza@rutasur.pe', 'CLIENTE'),
-    (3, '72345678', '954889900', 'lucia.paredes@rutasur.pe', 'CLIENTE'),
-    (4, '40112233', '956778899', 'jorge.huaman@rutasur.pe', 'CLIENTE'),
-    (5, '99999999', '999000111', 'admin@rutasur.pe', 'ADMIN')
-ON CONFLICT (id) DO NOTHING;
+INSERT INTO clientes_sensible (id, dni, telefono, email, password_hash, rol) VALUES
+(1, '71234567', '956111222', 'admin@rutasur.pe', '65536:AECn1KGLAAxljWtX6a0puA==:kVjjyW8yahq6GbH9+aLm6l1ZLSyrW4w1fvOCtkPTC8M=', 'ADMIN'),
+(2, '45678912', '987654321', 'carlos.mendoza@gmail.com', '65536:n4wzFBk/tJ0o3z8sWbkFJw==:Vs62utHge59YyE+NJ1xFJWOgyj/conshSoVoA9wXwQk=', 'CLIENTE'),
+(3, '72345678', '954321987', 'valeria.quispe@gmail.com', '65536:BtICNVlY25PEmLzCm+RlcA==:Vj/WdZ31Qdj4qQPE6AdFUovogC9WQApsntjmX2/IIA0=', 'CLIENTE'),
+(4, '41234569', '956999888', 'jorge.paredes@gmail.com', '65536:xKn9NDzlLJBJkow77DT/Xg==:dKohTxjqiKT883/u/PBxbOyvVm+D9FlByl5/sr8Qj/A=', 'CLIENTE'),
+(5, '74125896', '984112233', 'lucia.huaman@gmail.com', '65536:PqhFpsm5Sjpb8xbXvOCCRw==:C1TPYo9+kV8RYx4j4a8CFTVTunzbCbBS0qBJwOXuQAE=', 'CLIENTE'),
+(6, '18234567', '949556677', 'fernando.castillo@gmail.com', '65536:QABCEKlmir6f1lyHdo6zhA==:euy+nsM0uL8q+1IE+GIssLFcopWQiL1KHchr3TSL2l4=', 'CLIENTE'),
+(7, '02891234', '969887766', 'gabriela.chero@gmail.com', '65536:9gA5RVgj6vZd/Cp+WbhWAw==:z2vnjJ8SYqKmyvSaQ+Q03zEJjdOcyVyg+/+x0Tq/H+A=', 'CLIENTE'),
+(8, '70123451', '956201101', 'andrea.morales@gmail.com', '65536:s7Q8sm0RuUFkbjwpLt3opw==:rA5KQyj3AZLUN8BPSL98jbKfB9jn/H68HfiF9Zfc3NY=', 'CLIENTE'),
+(9, '43219876', '987201102', 'luis.torres@gmail.com', '65536:EumUNza8zI7YWUeVi1KqrQ==:TArsYSLNEP/MIPr1KJnP8BLnAe1jKLpNfjjuGfefU9s=', 'CLIENTE'),
+(10, '71894512', '954201103', 'camila.rojas@gmail.com', '65536:q50pfa5CX3fyw3Fr0XDrHw==:rAfyxgkAtURXpwREglCOr3KoP4aVYiNFMNOVcVXbOKo=', 'CLIENTE'),
+(11, '73456129', '984201104', 'diego.flores@gmail.com', '65536:qIEvnc8cjX1QKEK6qungrQ==:VO5UPYmO/ZXs1uQQDGheyXJEd/4dUc5y4XBFf9GUySE=', 'CLIENTE'),
+(12, '46781234', '949201105', 'sofia.herrera@gmail.com', '65536:jUnNvYZbyFqcb8lyTA6Igg==:51AJu5YKCkV0HEY7aBBH0nlzR/F5NpucacmcaHx15Ck=', 'CLIENTE'),
+(13, '42198765', '969201106', 'renato.navarro@gmail.com', '65536:vDifb+FgW8be2vpLUgWHDA==:kh3DZwBBEzcmUinXHMVDjm5YfjX3QeFMY0k7LY0CEnI=', 'CLIENTE'),
+(14, '75234891', '956201107', 'mariana.delgado@gmail.com', '65536:GUWwUO+oJ0FM8WWaE7XhOw==:rfiRM7Qs3VN8YUHdEYdT1dGb30E6mM6SrU1WvSbW5NY=', 'CLIENTE'),
+(15, '47891235', '987201108', 'sebastian.castro@gmail.com', '65536:H4+S4HaSDeak6uUfo54jzQ==:xkFB78HY4UVtQUBzB6BGpVNF3kdosyvYtJcgLy/Ku90=', 'CLIENTE'),
+(16, '72984561', '954201109', 'paula.vargas@gmail.com', '65536:bYoZ0j+PvH21iACMVSaWhg==:IBudk9QRH/2TJ33HxsNlKs2xhnq3YyeT7MeujoPuR04=', 'CLIENTE'),
+(17, '74561238', '984201110', 'mateo.sanchez@gmail.com', '65536:iykH8QW1LKsESuTo5hSCNA==:8pYQ/SV3tfxNIEa6lmCWEP5qN4+I8oglI3Yzab9Dh3g=', 'CLIENTE'),
+(18, '45129873', '949201111', 'antonella.cruz@gmail.com', '65536:nduA5Z3I53KbjyIE5IMk+A==:Ke6XNTPQSsBEC4fGGyiX5NKkfajtXihXbDiOfIjuCis=', 'CLIENTE'),
+(19, '41987654', '969201112', 'bruno.medina@gmail.com', '65536:DarIWnO5dEG1YzawXKwM2Q==:/UVR0Hhjbgpd5l9t3ynm1AEXG75a/EXJ4/RPRoAPc7w=', 'CLIENTE'),
+(20, '76123984', '956201113', 'daniela.silva@gmail.com', '65536:/I9di6DysV3QDTwsbbtkJg==:iC43cNqlIsWG8jAFhl7SgHGekQPgmCwWQ+JQL/aVmY0=', 'CLIENTE'),
+(21, '48234561', '987201114', 'rodrigo.pena@gmail.com', '65536:jyeSqCM0aTFJG7+aTmYDVA==:mzWUnLW8u5/MF1DzGNfEK0YPKUWYXg4d+RTYEuLNN/g=', 'CLIENTE'),
+(22, '73129845', '954201115', 'ximena.salazar@gmail.com', '65536:IYtbcsGFwvuwq4bIP80mIw==:Rax34t5Q1vtOkLXI52uH4a9Qx/PSt5DlDnqU0CIwa/k=', 'CLIENTE'),
+(23, '75891234', '984201116', 'nicolas.guzman@gmail.com', '65536:n2S3KxVM4eWu5T6ESKAWsQ==:FAqEQeW8eaptiqhjqyLmrZUTFNoODBmRRDDVY/wFpls=', 'CLIENTE'),
+(24, '46234981', '949201117', 'fiorella.reyes@gmail.com', '65536:0cFIea89PbBJleTFpav3xA==:w+3Ay2ccOA1lFbY0mlF1HzynEhIt4rjqs3xVGLjyLSs=', 'CLIENTE'),
+(25, '42891237', '969201118', 'alonso.cabrera@gmail.com', '65536:CslRJd4BWzyvuYmykVDG3w==:o2mB0YqWpETxSlRtxhnuUmb4wagp4ZrpG/iTCaFnrn8=', 'CLIENTE'),
+(26, '71982345', '956201119', 'milagros.ramos@gmail.com', '65536:5frFedSG2m2pwNVOMpzwhQ==:i2QB7hj73FotHzON0txV4nhYsOa366qjBlQCpqTg01A=', 'CLIENTE'),
+(27, '44567892', '987201120', 'gino.contreras@gmail.com', '65536:BRxq1xI2qqfQHDpRcSBXCw==:pxmN5JzW88AyQdHCmmWx2TGCYPJ+8tmbfxYNCDUGnDM=', 'CLIENTE'),
+(28, '72456781', '954201121', 'estefania.nunez@gmail.com', '65536:6rNPQreDUnheIvdrGYXucQ==:677xhXJGJVKNePXIJxj23NlJLEpDXtprNxzksD5Gm4I=', 'CLIENTE'),
+(29, '73981245', '984201122', 'alvaro.cardenas@gmail.com', '65536:C2bY5KLiQabkLZoALy8MoA==:6e6/seMUPzWdSNe5kQvd2udFiIak1co34ZmaP0MwfqY=', 'CLIENTE'),
+(30, '47123459', '949201123', 'kiara.mendoza@gmail.com', '65536:qyR0XRgTKYoem+PGKIUQig==:zL7wzrGDhwT2CuNTsHZcz91k3687Z3Nfj3EJwhOmn8A=', 'CLIENTE'),
+(31, '43567891', '969201124', 'fabian.ortega@gmail.com', '65536:TV5BkmogWEpdD8mzwynhZw==:OObV7h1+2qVoqMCiKMHpihplYUsGb+O70X3WWroV4FE=', 'CLIENTE'),
+(32, '70894523', '956201125', 'claudia.escobar@gmail.com', '65536:P4hKqWX20qUz+kCD9ZWJ4Q==:AoLWn8eOOVTcnO3NnpzPQSSX6/Dilm2lrx4yfdXk1yg=', 'CLIENTE'),
+(33, '45981236', '987201126', 'martin.lozano@gmail.com', '65536:D9GAfRsZiGQRDfxXaUPudw==:ktnpHLzQnTVlKTJqAQqOWi+dFCXqiab8PNM3ft9/X3c=', 'CLIENTE'),
+(34, '71456982', '954201127', 'natalia.ponce@gmail.com', '65536:1AMBiwMzioO7scGc8zI5jg==:Qh/z9b0hk1EKaUCJhU4UPZv4AGMkcMqATTKV0CtCfZI=', 'CLIENTE'),
+(35, '74892315', '984201128', 'ignacio.valdivia@gmail.com', '65536:qnjA8Lq6QxUMZ68g7yvMPQ==:BtnpLSJdEDSGU3lNfWsQ7jryXDVf6na4O4RQ4VWD9Wk=', 'CLIENTE'),
+(36, '46892314', '949201129', 'alejandra.montoya@gmail.com', '65536:bQs1WmnZYJbal8Ox3+fCGw==:TmYq+ti0bq1I5XVpDfNp8VqCwB1aexIkLEX7dAyTtnI=', 'CLIENTE'),
+(37, '41569823', '969201130', 'hector.palacios@gmail.com', '65536:5CUf/IxlAr1boSqSIk4XPQ==:aWgmXVQoZ47agDvIFgZC/Zyu2wPVeCEz9aqCV1osohk=', 'CLIENTE'),
+(38, '75456128', '956201131', 'brenda.villanueva@gmail.com', '65536:D+7ZZxSP64Yv4eWVzc1O5g==:o8GFgxt0NjjCnp1Iq+8EG3HWNI5X622TYFz2PCRDh74=', 'CLIENTE'),
+(39, '47561289', '987201132', 'oscar.figueroa@gmail.com', '65536:S2dat1uIuxrXRElkgM7tLw==:iqvRJNaT3hFt/pNrdnFAK6wqdgP1Se1UH9SM85zg7gg=', 'CLIENTE'),
+(40, '72891456', '954201133', 'romina.guevara@gmail.com', '65536:hQ3hmnP2RoYN5FqsR5/NpQ==:hqJWh4gJrCp5IXIUUfFDyOb0lPoHz51QobEggPKeopY=', 'CLIENTE'),
+(41, '73219854', '984201134', 'cesar.tapia@gmail.com', '65536:QvIFAR7jtpEVysuZ/g3NuA==:asXAjN62JYIO+Hsc4/TGKMspiLDC8pcaWqGakf1X8DM=', 'CLIENTE'),
+(42, '45671289', '949201135', 'pamela.miranda@gmail.com', '65536:utN11t2i+h787Ha1aBuFow==:QLZktsdTekVnAL1h1jTdzirb0I7Eb+8vidNvs/MZYGM=', 'CLIENTE'),
+(43, '42348971', '969201136', 'kevin.alarcon@gmail.com', '65536:nVmN8RSe56cvLwB/+Yv/Yw==:Jwt369BwlbxkT/TOcbh31pDzdgOzd9nHKn0yxcMdS70=', 'CLIENTE'),
+(44, '71678923', '956201137', 'melissa.bravo@gmail.com', '65536:psN/iLV67vsriqezlN5o4A==:ELebqeycnuEPsVZ7kMHeOlyhmufU4yswgmGk+UASdYc=', 'CLIENTE'),
+(45, '44892367', '987201138', 'eduardo.lujan@gmail.com', '65536:lDsdCAdj7UZ+cj1EpJwltA==:9I68dmKq+cyUOGsmtTHMyEJJg2rYVTyHwlUo2tyKx9k=', 'CLIENTE'),
+(46, '72678914', '954201139', 'ariana.solis@gmail.com', '65536:rN/budVboexN/Lux0K466g==:YVs4SrQeJzs4Fa18Xkww/OHeb3v34yFTAUixzeVyMng=', 'CLIENTE'),
+(47, '74239865', '984201140', 'gonzalo.mejia@gmail.com', '65536:KsB96yCDlDkgICH/jIb8jA==:k5kNvcxuZ6UPQG/7SCmD7K8laVboIvLiv0wSoR/QKiA=', 'CLIENTE'),
+(48, '46459821', '949201141', 'tatiana.barrios@gmail.com', '65536:9n0nOkDffOzMsfZ6jqMYOQ==:CPOD+i6JWHVr1amGxV+1P0e7BaiwuldrGeoAdt1BMeE=', 'CLIENTE'),
+(49, '43129856', '969201142', 'cristian.vilchez@gmail.com', '65536:gn+l8KBeFK9igJsEeMgyKQ==:5KsOTePGXV1LFlVsi7Q1RbQquc3yLs+waGgLtfFGoMs=', 'CLIENTE'),
+(50, '70456918', '956201143', 'rosamaria.campos@gmail.com', '65536:qgp879H9T49YAsUZ0yMK4A==:uWuMsQuuu0tMAZq4nxgOZ/YEs8oZcv1Xq2YNzja0ED4=', 'CLIENTE');
 
-SELECT setval(
-    pg_get_serial_sequence('clientes_publico', 'id'),
-    COALESCE((SELECT MAX(id) FROM clientes_publico), 1),
-    true
-);
+SELECT setval(pg_get_serial_sequence('clientes_publico', 'id'), 50, true);
 
+COMMIT;
+
+-- Insercion de 50 encomiendas distribuidas en los 6 fragmentos fisicos
+-- Codigos de seguimiento: RS-000001 al RS-000050
 INSERT INTO encomiendas (
-    remitente_id, destinatario_nombre, destinatario_dni,
+    codigo_seguimiento, remitente_id, destinatario_nombre, destinatario_dni,
     descripcion_paquete, ciudad_destino, costo_envio, estado, agencia_origen
 ) VALUES
-    (1, 'Pedro Castillo Rojas', '44556677', 'Caja con artesanías de cerámica', 'Lima', 28.50, 'En agencia', 'Ica'),
-    (4, 'Ana Sofía Torres', '73344556', 'Documentos contractuales sellados', 'Arequipa', 18.00, 'En tránsito', 'Ica'),
-    (2, 'Diego Armando Vega', '48899001', 'Equipo de cómputo embalado', 'Ica', 45.00, 'Entregado', 'Lima'),
-    (2, 'Rosa Elena Chávez', '41122334', 'Repuestos automotrices', 'Arequipa', 52.00, 'En tránsito', 'Lima'),
-    (3, 'Miguel Ángel Salas', '70011223', 'Textiles de alpaca (2 paquetes)', 'Lima', 39.90, 'En agencia', 'Arequipa');
+('RS-000001', 4, 'Pedro Castillo Rojas', '44556677', 'Caja con artesanías de cerámica', 'Lima', 28.50, 'En origen', 'Ica'),
+('RS-000002', 4, 'Ana Sofía Torres', '73344556', 'Documentos contractuales sellados', 'Arequipa', 18.00, 'En tránsito', 'Ica'),
+('RS-000003', 2, 'Diego Armando Vega', '48899001', 'Equipo de cómputo embalado', 'Ica', 45.00, 'Entregado', 'Lima'),
+('RS-000004', 2, 'Rosa Elena Chávez', '41122334', 'Repuestos automotrices', 'Arequipa', 52.00, 'En destino', 'Lima'),
+('RS-000005', 3, 'Miguel Ángel Salas', '70011223', 'Textiles de alpaca (2 paquetes)', 'Lima', 39.90, 'En origen', 'Arequipa'),
+('RS-000006', 5, 'Mateo Mamani Ccopa', '75123456', 'Artesanías andinas y café orgánico', 'Lima', 42.00, 'En origen', 'Cusco'),
+('RS-000007', 6, 'Sofía Zavaleta Cruz', '18112233', 'Calzado de cuero embalado (3 cajas)', 'Piura', 35.00, 'En tránsito', 'Trujillo'),
+('RS-000008', 7, 'Ricardo Bayona Flores', '02778899', 'Productos agroindustriales', 'Trujillo', 31.50, 'Entregado', 'Piura'),
+('RS-000009', 8, 'Julio César Ramos', '40213456', 'Botellas de pisco artesanal embaladas', 'Lima', 38.00, 'En destino', 'Ica'),
+('RS-000010', 9, 'Carmen Rosa Beltrán', '41224567', 'Sobre con expedientes notariales', 'Trujillo', 18.00, 'Entregado', 'Lima'),
+('RS-000011', 10, 'Ernesto Quispe Condori', '72335678', 'Caja con herramientas eléctricas', 'Cusco', 40.00, 'En tránsito', 'Arequipa'),
+('RS-000012', 11, 'Marisol Ccahuana Inca', '73446789', 'Chompas de alpaca y textiles', 'Arequipa', 26.00, 'Entregado', 'Cusco'),
+('RS-000013', 12, 'Javier Mendoza Arteaga', '45557890', 'Lote de calzado deportivo (2 cajas)', 'Lima', 44.00, 'En origen', 'Trujillo'),
+('RS-000014', 13, 'Patricia Purizaca León', '42668901', 'Conservas marinas empacadas', 'Lima', 52.00, 'En tránsito', 'Piura'),
+('RS-000015', 14, 'Víctor Manuel Córdova', '71779012', 'Muestras agrícolas certificadas', 'Cusco', 34.00, 'En origen', 'Ica'),
+('RS-000016', 15, 'Silvia Patricia Gálvez', '46880123', 'Laptop y accesorios en caja acolchada', 'Cusco', 36.00, 'En tránsito', 'Lima'),
+('RS-000017', 16, 'Raúl Eduardo Zeballos', '70991234', 'Documentos contables en sobre A4', 'Ica', 18.00, 'Entregado', 'Arequipa'),
+('RS-000018', 17, 'Elena Beatriz Huillca', '74102345', 'Cerámica decorativa embalada', 'Ica', 50.00, 'En destino', 'Cusco'),
+('RS-000019', 18, 'Gustavo Adolfo Vera', '47213456', 'Sobre con contratos comerciales', 'Piura', 16.00, 'Entregado', 'Trujillo'),
+('RS-000020', 19, 'Lourdes Yovera Chunga', '43324567', 'Caja con mango deshidratado', 'Ica', 38.00, 'En origen', 'Piura'),
+('RS-000021', 20, 'Marco Antonio Lévano', '75435678', 'Tejas y dulces tradicionales de Ica', 'Lima', 24.00, 'Entregado', 'Ica'),
+('RS-000022', 21, 'Verónica Llontop Ruiz', '48546789', 'Impresora térmica de oficina', 'Piura', 52.00, 'En destino', 'Lima'),
+('RS-000023', 22, 'Hernán David Cáceres', '72657890', 'Repuestos de maquinaria minera', 'Trujillo', 64.00, 'En tránsito', 'Arequipa'),
+('RS-000024', 23, 'Yolanda Ttito Quispe', '73768901', 'Café de especialidad (10 bolsas)', 'Trujillo', 44.00, 'En destino', 'Cusco'),
+('RS-000025', 24, 'César Augusto Polo', '45879012', 'Equipos médicos calibrados', 'Arequipa', 64.00, 'En tránsito', 'Trujillo'),
+('RS-000026', 25, 'Mónica Timaná Flores', '41980123', 'Sobre con partidas registrales', 'Lima', 20.00, 'Entregado', 'Piura'),
+('RS-000027', 26, 'Sergio Iván Fajardo', '70191234', 'Caja con uniformes corporativos', 'Trujillo', 52.00, 'En tránsito', 'Ica'),
+('RS-000028', 27, 'Lorena Maribel Prado', '44202345', 'Material educativo universitario', 'Ica', 24.00, 'En origen', 'Lima'),
+('RS-000029', 28, 'Dante Mauricio Alpaca', '71313456', 'Quesos artesanales en caja térmica', 'Lima', 35.00, 'En destino', 'Arequipa'),
+('RS-000030', 29, 'Sonia Maritza Puma', '74424567', 'Sobre con documentos legales', 'Lima', 22.00, 'Entregado', 'Cusco'),
+('RS-000031', 30, 'Wilmer Alexander Díaz', '46535678', 'Cajas de calzado escolar (12 pares)', 'Ica', 52.00, 'En origen', 'Trujillo'),
+('RS-000032', 31, 'Ingrid Paola Navarro', '42646789', 'Artesanía de Catacaos protegida', 'Arequipa', 46.00, 'En tránsito', 'Piura'),
+('RS-000033', 32, 'Katia Vanessa Chacaliaza', '75757890', 'Documentos de importación sellados', 'Piura', 22.00, 'En destino', 'Ica'),
+('RS-000034', 33, 'Arturo Benjamín Pizarro', '47868901', 'Componentes electrónicos industriales', 'Trujillo', 44.00, 'En tránsito', 'Lima'),
+('RS-000035', 34, 'Fabiola Lucero Manrique', '72979012', 'Caja grande con textiles de invierno', 'Piura', 102.00, 'En origen', 'Arequipa'),
+('RS-000036', 35, 'Jhonatan Elvis Ochoa', '73180123', 'Instrumentos musicales andinos', 'Piura', 48.00, 'En tránsito', 'Cusco'),
+('RS-000037', 36, 'Nadia Carolina Rebaza', '45291234', 'Muestras textiles de exportación', 'Cusco', 44.00, 'En destino', 'Trujillo'),
+('RS-000038', 37, 'Pedro Pablo Chiroque', '41302345', 'Repuestos de motobomba agrícola', 'Trujillo', 40.00, 'En destino', 'Piura'),
+('RS-000039', 38, 'Renzo Gabriel Uribe', '70413456', 'Vino reserva en caja de madera', 'Arequipa', 30.00, 'Entregado', 'Ica'),
+('RS-000040', 39, 'Gisela Fernanda Sifuentes', '44524567', 'Caja grande con insumos de panadería', 'Arequipa', 78.00, 'En origen', 'Lima'),
+('RS-000041', 40, 'Mauricio André Bejarano', '71635678', 'Accesorios de cámara profesional', 'Cusco', 26.00, 'Entregado', 'Arequipa'),
+('RS-000042', 41, 'Rocío del Pilar Ayma', '74746789', 'Chocolates artesanales del Cusco', 'Lima', 36.00, 'En origen', 'Cusco'),
+('RS-000043', 42, 'Ángel Gabriel Quezada', '46857890', 'Sobre con facturas y guías', 'Lima', 18.00, 'Entregado', 'Trujillo'),
+('RS-000044', 43, 'Diana Carolina Zapata', '42968901', 'Cajas con prendas de algodón pima', 'Lima', 76.00, 'En origen', 'Piura'),
+('RS-000045', 44, 'Braulio Ernesto Aquije', '75079012', 'Caja con repuestos de riego tecnificado', 'Lima', 55.00, 'En tránsito', 'Ica'),
+('RS-000046', 45, 'Tania Lisbeth Guerrero', '47180123', 'Sobre con títulos de propiedad', 'Ica', 15.00, 'Entregado', 'Lima'),
+('RS-000047', 46, 'Esteban Josué Apaza', '72291234', 'Equipos de sonido portátiles', 'Lima', 52.00, 'En tránsito', 'Arequipa'),
+('RS-000048', 47, 'Lizbeth Karina Sullca', '73302345', 'Caja grande con mantas y telares', 'Lima', 80.00, 'En destino', 'Cusco'),
+('RS-000049', 48, 'Omar Enrique Villalobos', '45413456', 'Repuestos para maquinaria agroindustrial', 'Piura', 40.00, 'Entregado', 'Trujillo'),
+('RS-000050', 49, 'Yesenia Margot Rumiche', '41524567', 'Caja mediana con productos orgánicos', 'Cusco', 72.00, 'En tránsito', 'Piura');
+
+SELECT setval('encomiendas_codigo_seq', 50, true);

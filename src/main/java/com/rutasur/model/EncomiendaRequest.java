@@ -30,7 +30,8 @@ public record EncomiendaRequest(
         BigDecimal costoEnvio,
 
         @NotBlank(message = "La agencia de origen es obligatoria")
-        @Pattern(regexp = "^(Ica|Lima|Arequipa)$", message = "La agencia de origen debe ser Ica, Lima o Arequipa")
+        @Pattern(regexp = "^(Ica|Lima|Arequipa|Cusco|Trujillo|Piura)$",
+                message = "La agencia de origen debe ser Ica, Lima, Arequipa, Cusco, Trujillo o Piura")
         String agenciaOrigen,
 
         @Pattern(regexp = "^(sobre|pequeno|mediano|grande)$",

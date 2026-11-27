@@ -73,9 +73,9 @@ public class EncomiendaController {
         return encomiendaService.listarTodas();
     }
 
-    @GetMapping("/rastreo/{id}")
-    public EncomiendaRastreoResponse rastrear(@PathVariable Integer id) {
-        return encomiendaService.rastrearPorId(id);
+    @GetMapping("/rastreo/{codigo}")
+    public EncomiendaRastreoResponse rastrear(@PathVariable String codigo) {
+        return encomiendaService.rastrearPorCodigo(codigo);
     }
 
     @PutMapping("/{id}")

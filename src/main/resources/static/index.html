@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=4">
+    <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
     <!-- ====================================================================
@@ -91,7 +91,7 @@
                         </h1>
                         <p class="hero-description">
                             Enviamos tus paquetes y documentos de forma rápida, segura y trazable entre
-                            Ica, Lima y Arequipa. Crea tu cuenta para gestionar tus envíos o rastrea tu encomienda al instante.
+                            Ica, Lima, Arequipa, Cusco, Trujillo y Piura. Crea tu cuenta para gestionar tus envíos o rastrea tu encomienda al instante.
                         </p>
                         <div class="hero-actions" id="hero-actions-guest">
                             <button type="button" id="btn-hero-registro" class="btn btn-cta">
@@ -253,7 +253,7 @@
                         </svg>
                     </span>
                     <h3>Rastreo en Tiempo Real</h3>
-                    <p>Consulta al instante si tu paquete está en agencia, en tránsito o entregado ingresando su código ID.</p>
+                    <p>Consulta al instante si tu paquete está en origen, en tránsito, en destino o entregado ingresando su código de seguimiento.</p>
                     <button type="button" class="btn btn-outline btn-sm" data-go-view="vista-rastrea">Ir a Rastrea →</button>
                 </article>
 
@@ -264,8 +264,8 @@
                             <circle cx="12" cy="10" r="3"/>
                         </svg>
                     </span>
-                    <h3>3 Agencias Estratégicas</h3>
-                    <p>Operamos salidas diarias desde nuestras sedes físicas en Ica, Lima y Arequipa con despacho garantizado.</p>
+                    <h3>6 Agencias Estratégicas</h3>
+                    <p>Operamos salidas diarias desde nuestras sedes físicas en Ica, Lima, Arequipa, Cusco, Trujillo y Piura con despacho garantizado.</p>
                     <button type="button" class="btn btn-outline btn-sm" data-go-view="vista-agencias">Ver Agencias →</button>
                 </article>
 
@@ -291,7 +291,7 @@
                 <div>
                     <span class="section-eyebrow eyebrow-teal">Seguimiento en Vivo</span>
                     <h2><span class="title-light">Rastrea tu</span> <span class="title-bold">Encomienda</span></h2>
-                    <p>Ingresa el código ID de tu envío para conocer su estado actual, agencia de origen, destino y detalle del paquete.</p>
+                    <p>Ingresa el código de seguimiento (ej. <code>RS-000001</code>) o número de orden para conocer su estado actual, origen, destino y detalle del paquete.</p>
                 </div>
             </div>
 
@@ -304,13 +304,13 @@
                         </svg>
                     </span>
                     <div>
-                        <h3>Buscador por Código de Envío</h3>
+                        <h3>Buscador por Código de Seguimiento</h3>
                         <p class="card-hint">Consulta directa en el registro distribuido de encomiendas RutaSur.</p>
                     </div>
                 </div>
 
                 <form id="form-rastreo" class="form-inline tracking-form-lg">
-                    <input type="number" id="rastreo-id" min="1" required placeholder="Ingresa el código ID de encomienda (ej. 1)">
+                    <input type="text" id="rastreo-id" maxlength="24" required placeholder="Ingresa código de seguimiento (ej. RS-000001)">
                     <button type="submit" class="btn btn-cta">Buscar Encomienda →</button>
                 </form>
 
@@ -318,12 +318,16 @@
 
                 <div class="tracking-legend">
                     <div class="legend-item">
-                        <span class="badge status-agencia">En agencia</span>
-                        <span>Recepcionado en mostrador de origen listo para embarque.</span>
+                        <span class="badge status-origen">En origen</span>
+                        <span>Recepcionado en la agencia de origen listo para embarque.</span>
                     </div>
                     <div class="legend-item">
                         <span class="badge status-transito">En tránsito</span>
-                        <span>Viajando en nuestra flota express hacia la ciudad de destino.</span>
+                        <span>Viajando en nuestra flota express hacia la ciudad destino.</span>
+                    </div>
+                    <div class="legend-item">
+                        <span class="badge status-destino">En destino</span>
+                        <span>Arribó a la agencia de destino, listo para recojo o entrega.</span>
                     </div>
                     <div class="legend-item">
                         <span class="badge status-entregado">Entregado</span>
@@ -341,7 +345,7 @@
                 <div>
                     <span class="section-eyebrow">Nuestra Red Física</span>
                     <h2><span class="title-light">Agencias</span> <span class="title-bold">RutaSur</span></h2>
-                    <p>Contamos con 3 agencias propias conectadas en red para garantizar recepción, despacho y entrega segura en el sur y centro del país.</p>
+                    <p>Contamos con 6 agencias propias conectadas en red (sur, centro y norte) para garantizar recepción, despacho y entrega segura en todo el país.</p>
                 </div>
             </div>
 
@@ -353,7 +357,7 @@
                         <span class="agency-tag">Sede Sur Chico</span>
                     </div>
                     <h3>Agencia Ica</h3>
-                    <p class="agency-desc">Centro operativo para recepción de agroproductos, documentos y paquetería con salidas diarias hacia Lima y Arequipa.</p>
+                    <p class="agency-desc">Centro operativo para recepción de agroproductos, documentos y paquetería con salidas diarias a toda la red.</p>
                     <ul class="agency-meta">
                         <li><strong>Dirección:</strong> Av. Municipalidad 420, Cercado de Ica</li>
                         <li><strong>Horario:</strong> Lun a Sáb · 7:00 a.m. – 8:00 p.m.</li>
@@ -373,7 +377,7 @@
                         <span class="agency-tag">Hub Central</span>
                     </div>
                     <h3>Agencia Lima</h3>
-                    <p class="agency-desc">Terminal principal de consolidación de carga y envíos corporativos con salidas continuas hacia Ica y Arequipa.</p>
+                    <p class="agency-desc">Terminal principal de consolidación de carga y envíos corporativos con salidas continuas hacia el sur y norte.</p>
                     <ul class="agency-meta">
                         <li><strong>Dirección:</strong> Av. Paseo de la República 1850, La Victoria</li>
                         <li><strong>Horario:</strong> Lun a Sáb · 6:30 a.m. – 9:00 p.m.</li>
@@ -393,7 +397,7 @@
                         <span class="agency-tag">Sede Sur</span>
                     </div>
                     <h3>Agencia Arequipa</h3>
-                    <p class="agency-desc">Agencia especializada en textiles, repuestos y encomiendas comerciales con conexión directa hacia Ica y Lima.</p>
+                    <p class="agency-desc">Agencia especializada en textiles, repuestos y encomiendas comerciales con conexión directa al sur y centro.</p>
                     <ul class="agency-meta">
                         <li><strong>Dirección:</strong> Av. Arturo Ibáñez 315, Cercado de Arequipa</li>
                         <li><strong>Horario:</strong> Lun a Sáb · 7:00 a.m. – 8:00 p.m.</li>
@@ -402,6 +406,66 @@
                     </ul>
                     <div class="agency-actions">
                         <button type="button" class="btn btn-navy btn-sm btn-cotizar-origen" data-origen="Arequipa">Cotizar desde Arequipa</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-go-view="vista-contacto">Consultar</button>
+                    </div>
+                </article>
+
+                <!-- Agencia Cusco -->
+                <article class="card agency-card agency-cusco">
+                    <div class="agency-top">
+                        <span class="badge badge-orange">Nodo Cusco</span>
+                        <span class="agency-tag">Sede Sierra Sur</span>
+                    </div>
+                    <h3>Agencia Cusco</h3>
+                    <p class="agency-desc">Despacho seguro para artesanías, productos andinos, documentos y encomiendas comerciales hacia todo el Perú.</p>
+                    <ul class="agency-meta">
+                        <li><strong>Dirección:</strong> Av. El Sol 640, Cercado del Cusco</li>
+                        <li><strong>Horario:</strong> Lun a Sáb · 7:00 a.m. – 8:00 p.m.</li>
+                        <li><strong>Teléfono:</strong> (084) 231-590</li>
+                        <li><strong>Servicios:</strong> Mostrador, Embalaje para frágiles, Rastreo 24/7</li>
+                    </ul>
+                    <div class="agency-actions">
+                        <button type="button" class="btn btn-primary btn-sm btn-cotizar-origen" data-origen="Cusco">Cotizar desde Cusco</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-go-view="vista-contacto">Consultar</button>
+                    </div>
+                </article>
+
+                <!-- Agencia Trujillo -->
+                <article class="card agency-card agency-trujillo">
+                    <div class="agency-top">
+                        <span class="badge badge-teal">Nodo Trujillo</span>
+                        <span class="agency-tag">Sede Norte Chico</span>
+                    </div>
+                    <h3>Agencia Trujillo</h3>
+                    <p class="agency-desc">Centro logístico norteño para envíos de calzado, textiles y mercadería comercial con salidas diarias.</p>
+                    <ul class="agency-meta">
+                        <li><strong>Dirección:</strong> Av. América Sur 1280, Trujillo</li>
+                        <li><strong>Horario:</strong> Lun a Sáb · 7:00 a.m. – 8:00 p.m.</li>
+                        <li><strong>Teléfono:</strong> (044) 294-120</li>
+                        <li><strong>Servicios:</strong> Mostrador, Consolidación de carga, Despacho express</li>
+                    </ul>
+                    <div class="agency-actions">
+                        <button type="button" class="btn btn-teal btn-sm btn-cotizar-origen" data-origen="Trujillo">Cotizar desde Trujillo</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-go-view="vista-contacto">Consultar</button>
+                    </div>
+                </article>
+
+                <!-- Agencia Piura -->
+                <article class="card agency-card agency-piura">
+                    <div class="agency-top">
+                        <span class="badge badge-gold">Nodo Piura</span>
+                        <span class="agency-tag">Sede Norte</span>
+                    </div>
+                    <h3>Agencia Piura</h3>
+                    <p class="agency-desc">Recepción y distribución express para productos agroindustriales, paquetería familiar y documentos.</p>
+                    <ul class="agency-meta">
+                        <li><strong>Dirección:</strong> Av. Sánchez Cerro 910, Cercado de Piura</li>
+                        <li><strong>Horario:</strong> Lun a Sáb · 7:00 a.m. – 8:00 p.m.</li>
+                        <li><strong>Teléfono:</strong> (073) 328-760</li>
+                        <li><strong>Servicios:</strong> Mostrador, Almacén asegurado, Rastreo en línea</li>
+                    </ul>
+                    <div class="agency-actions">
+                        <button type="button" class="btn btn-navy btn-sm btn-cotizar-origen" data-origen="Piura">Cotizar desde Piura</button>
                         <button type="button" class="btn btn-outline btn-sm" data-go-view="vista-contacto">Consultar</button>
                     </div>
                 </article>
@@ -430,6 +494,9 @@
                                 <option value="Ica">ICA</option>
                                 <option value="Lima">LIMA</option>
                                 <option value="Arequipa">AREQUIPA</option>
+                                <option value="Cusco">CUSCO</option>
+                                <option value="Trujillo">TRUJILLO</option>
+                                <option value="Piura">PIURA</option>
                             </select>
                         </div>
 
@@ -441,6 +508,9 @@
                                 <option value="Lima">LIMA</option>
                                 <option value="Ica">ICA</option>
                                 <option value="Arequipa">AREQUIPA</option>
+                                <option value="Cusco">CUSCO</option>
+                                <option value="Trujillo">TRUJILLO</option>
+                                <option value="Piura">PIURA</option>
                             </select>
                         </div>
                     </div>
@@ -588,6 +658,9 @@
                                     <option value="Ica">Agencia Ica</option>
                                     <option value="Lima">Agencia Lima</option>
                                     <option value="Arequipa">Agencia Arequipa</option>
+                                    <option value="Cusco">Agencia Cusco</option>
+                                    <option value="Trujillo">Agencia Trujillo</option>
+                                    <option value="Piura">Agencia Piura</option>
                                     <option value="General">Atención General</option>
                                 </select>
                             </div>
@@ -661,6 +734,9 @@
                                     <option value="Ica">Ica</option>
                                     <option value="Lima">Lima</option>
                                     <option value="Arequipa">Arequipa</option>
+                                    <option value="Cusco">Cusco</option>
+                                    <option value="Trujillo">Trujillo</option>
+                                    <option value="Piura">Piura</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -669,6 +745,9 @@
                                     <option value="Lima">Lima</option>
                                     <option value="Ica">Ica</option>
                                     <option value="Arequipa">Arequipa</option>
+                                    <option value="Cusco">Cusco</option>
+                                    <option value="Trujillo">Trujillo</option>
+                                    <option value="Piura">Piura</option>
                                 </select>
                             </div>
                             <div class="form-group">
@@ -716,7 +795,7 @@
                         <table>
                             <thead>
                                 <tr>
-                                    <th>ID</th>
+                                    <th>Código</th>
                                     <th>Destinatario</th>
                                     <th>Paquete</th>
                                     <th>Ruta</th>
@@ -829,7 +908,7 @@
                     <table>
                         <thead>
                             <tr>
-                                <th>ID</th>
+                                <th>Código</th>
                                 <th>Remitente</th>
                                 <th>Destinatario</th>
                                 <th>Descripción</th>
@@ -966,6 +1045,24 @@
                         <code class="node-table">encomiendas_arequipa</code>
                         <strong class="node-count" id="count-h-arequipa">0</strong>
                     </button>
+                    <button type="button" class="node-card node-cusco" data-nodo="cusco">
+                        <span class="node-label">Partición Física</span>
+                        <span class="node-title">Nodo Cusco</span>
+                        <code class="node-table">encomiendas_cusco</code>
+                        <strong class="node-count" id="count-h-cusco">0</strong>
+                    </button>
+                    <button type="button" class="node-card node-trujillo" data-nodo="trujillo">
+                        <span class="node-label">Partición Física</span>
+                        <span class="node-title">Nodo Trujillo</span>
+                        <code class="node-table">encomiendas_trujillo</code>
+                        <strong class="node-count" id="count-h-trujillo">0</strong>
+                    </button>
+                    <button type="button" class="node-card node-piura" data-nodo="piura">
+                        <span class="node-label">Partición Física</span>
+                        <span class="node-title">Nodo Piura</span>
+                        <code class="node-table">encomiendas_piura</code>
+                        <strong class="node-count" id="count-h-piura">0</strong>
+                    </button>
                     <button type="button" class="node-card node-all active" data-nodo="reconstruida">
                         <span class="node-label">Vista de Completitud</span>
                         <span class="node-title">Reconstruida (UNION ALL)</span>
@@ -984,7 +1081,7 @@
                     <table>
                         <thead>
                             <tr>
-                                <th>ID</th>
+                                <th>Código</th>
                                 <th>Remitente ID</th>
                                 <th>Destinatario</th>
                                 <th>DNI Dest.</th>
@@ -1093,11 +1190,11 @@
 
     <footer class="app-footer">
         <div class="footer-inner">
-            <span><strong>RutaSur</strong> · Encomiendas Express (Ica · Lima · Arequipa)</span>
+            <span><strong>RutaSur</strong> · Encomiendas Express (Ica · Lima · Arequipa · Cusco · Trujillo · Piura)</span>
             <span>Spring Boot · JdbcTemplate · PostgreSQL / Supabase</span>
         </div>
     </footer>
 
-    <script src="app.js?v=4"></script>
+    <script src="app.js?v=6"></script>
 </body>
 </html>

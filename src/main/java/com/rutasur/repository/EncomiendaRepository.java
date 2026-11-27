@@ -19,6 +19,7 @@ public class EncomiendaRepository {
         Timestamp ts = rs.getTimestamp("fecha");
         return new Encomienda(
                 rs.getInt("id"),
+                rs.getString("codigo_seguimiento"),
                 rs.getInt("remitente_id"),
                 null,
                 rs.getString("destinatario_nombre"),
@@ -36,6 +37,7 @@ public class EncomiendaRepository {
         Timestamp ts = rs.getTimestamp("fecha");
         return new Encomienda(
                 rs.getInt("id"),
+                rs.getString("codigo_seguimiento"),
                 rs.getInt("remitente_id"),
                 rs.getString("remitente_nombre"),
                 rs.getString("destinatario_nombre"),
@@ -53,6 +55,7 @@ public class EncomiendaRepository {
         Timestamp ts = rs.getTimestamp("fecha");
         return new EncomiendaRastreoResponse(
                 rs.getInt("id"),
+                rs.getString("codigo_seguimiento"),
                 rs.getString("estado"),
                 rs.getString("agencia_origen"),
                 rs.getString("ciudad_destino"),
@@ -73,8 +76,8 @@ public class EncomiendaRepository {
                     remitente_id, destinatario_nombre, destinatario_dni,
                     descripcion_paquete, ciudad_destino, costo_envio, estado, agencia_origen
                 )
-                VALUES (?, ?, ?, ?, ?, ?, 'En agencia', ?)
-                RETURNING id, remitente_id, destinatario_nombre, destinatario_dni,
+                VALUES (?, ?, ?, ?, ?, ?, 'En origen', ?)
+                RETURNING id, codigo_seguimiento, remitente_id, destinatario_nombre, destinatario_dni,
                           descripcion_paquete, ciudad_destino, costo_envio, estado, fecha, agencia_origen
                 """;
         return jdbcTemplate.queryForObject(
@@ -92,7 +95,7 @@ public class EncomiendaRepository {
 
     public List<Encomienda> findAllWithRemitente() {
         String sql = """
-                SELECT e.id, e.remitente_id, c.nombre AS remitente_nombre,
+                SELECT e.id, e.codigo_seguimiento, e.remitente_id, c.nombre AS remitente_nombre,
                        e.destinatario_nombre, e.destinatario_dni, e.descripcion_paquete,
                        e.ciudad_destino, e.costo_envio, e.estado, e.fecha, e.agencia_origen
                 FROM encomiendas e
@@ -104,7 +107,7 @@ public class EncomiendaRepository {
 
     public List<Encomienda> findByRemitenteId(Integer remitenteId) {
         String sql = """
-                SELECT e.id, e.remitente_id, c.nombre AS remitente_nombre,
+                SELECT e.id, e.codigo_seguimiento, e.remitente_id, c.nombre AS remitente_nombre,
                        e.destinatario_nombre, e.destinatario_dni, e.descripcion_paquete,
                        e.ciudad_destino, e.costo_envio, e.estado, e.fecha, e.agencia_origen
                 FROM encomiendas e
@@ -117,7 +120,7 @@ public class EncomiendaRepository {
 
     public Optional<Encomienda> findById(Integer id) {
         String sql = """
-                SELECT e.id, e.remitente_id, c.nombre AS remitente_nombre,
+                SELECT e.id, e.codigo_seguimiento, e.remitente_id, c.nombre AS remitente_nombre,
                        e.destinatario_nombre, e.destinatario_dni, e.descripcion_paquete,
                        e.ciudad_destino, e.costo_envio, e.estado, e.fecha, e.agencia_origen
                 FROM encomiendas e
@@ -127,9 +130,18 @@ public class EncomiendaRepository {
         return jdbcTemplate.query(sql, WITH_REMITENTE_MAPPER, id).stream().findFirst();
     }
 
+    public Optional<EncomiendaRastreoResponse> findRastreoByCodigo(String codigo) {
+        String sql = """
+                SELECT id, codigo_seguimiento, estado, agencia_origen, ciudad_destino, descripcion_paquete, fecha
+                FROM encomiendas
+                WHERE UPPER(codigo_seguimiento) = UPPER(?)
+                """;
+        return jdbcTemplate.query(sql, RASTREO_MAPPER, codigo).stream().findFirst();
+    }
+
     public Optional<EncomiendaRastreoResponse> findRastreoById(Integer id) {
         String sql = """
-                SELECT id, estado, agencia_origen, ciudad_destino, descripcion_paquete, fecha
+                SELECT id, codigo_seguimiento, estado, agencia_origen, ciudad_destino, descripcion_paquete, fecha
                 FROM encomiendas
                 WHERE id = ?
                 """;

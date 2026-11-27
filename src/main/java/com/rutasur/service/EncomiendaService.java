@@ -19,45 +19,27 @@ import java.util.Set;
 @Service
 public class EncomiendaService {
 
-    private static final Set<String> AGENCIAS_VALIDAS = Set.of("Ica", "Lima", "Arequipa");
+    private static final Set<String> AGENCIAS_VALIDAS = Set.of(
+            "Ica", "Lima", "Arequipa", "Cusco", "Trujillo", "Piura"
+    );
 
-    private static final Map<String, Map<String, BigDecimal>> TARIFARIO = Map.of(
-            "Ica-Lima", Map.of(
-                    "sobre", new BigDecimal("15.00"),
-                    "pequeno", new BigDecimal("24.00"),
-                    "mediano", new BigDecimal("38.00"),
-                    "grande", new BigDecimal("55.00")
-            ),
-            "Lima-Ica", Map.of(
-                    "sobre", new BigDecimal("15.00"),
-                    "pequeno", new BigDecimal("24.00"),
-                    "mediano", new BigDecimal("38.00"),
-                    "grande", new BigDecimal("55.00")
-            ),
-            "Ica-Arequipa", Map.of(
-                    "sobre", new BigDecimal("18.00"),
-                    "pequeno", new BigDecimal("30.00"),
-                    "mediano", new BigDecimal("46.00"),
-                    "grande", new BigDecimal("68.00")
-            ),
-            "Arequipa-Ica", Map.of(
-                    "sobre", new BigDecimal("18.00"),
-                    "pequeno", new BigDecimal("30.00"),
-                    "mediano", new BigDecimal("46.00"),
-                    "grande", new BigDecimal("68.00")
-            ),
-            "Lima-Arequipa", Map.of(
-                    "sobre", new BigDecimal("20.00"),
-                    "pequeno", new BigDecimal("35.00"),
-                    "mediano", new BigDecimal("52.00"),
-                    "grande", new BigDecimal("78.00")
-            ),
-            "Arequipa-Lima", Map.of(
-                    "sobre", new BigDecimal("20.00"),
-                    "pequeno", new BigDecimal("35.00"),
-                    "mediano", new BigDecimal("52.00"),
-                    "grande", new BigDecimal("78.00")
-            )
+    // Clave canonica ordenada alfabeticamente (ciudadA-ciudadB) para cubrir ida y vuelta
+    private static final Map<String, Map<String, BigDecimal>> TARIFARIO = Map.ofEntries(
+            Map.entry("Ica-Lima", tarifa("15.00", "24.00", "38.00", "55.00")),
+            Map.entry("Arequipa-Ica", tarifa("18.00", "30.00", "46.00", "68.00")),
+            Map.entry("Cusco-Ica", tarifa("20.00", "34.00", "50.00", "74.00")),
+            Map.entry("Ica-Trujillo", tarifa("20.00", "34.00", "52.00", "76.00")),
+            Map.entry("Ica-Piura", tarifa("22.00", "38.00", "58.00", "86.00")),
+            Map.entry("Arequipa-Lima", tarifa("20.00", "35.00", "52.00", "78.00")),
+            Map.entry("Cusco-Lima", tarifa("22.00", "36.00", "54.00", "80.00")),
+            Map.entry("Lima-Trujillo", tarifa("18.00", "28.00", "44.00", "64.00")),
+            Map.entry("Lima-Piura", tarifa("20.00", "34.00", "52.00", "76.00")),
+            Map.entry("Arequipa-Cusco", tarifa("16.00", "26.00", "40.00", "58.00")),
+            Map.entry("Arequipa-Trujillo", tarifa("24.00", "42.00", "64.00", "94.00")),
+            Map.entry("Arequipa-Piura", tarifa("26.00", "46.00", "70.00", "102.00")),
+            Map.entry("Cusco-Trujillo", tarifa("24.00", "44.00", "66.00", "96.00")),
+            Map.entry("Cusco-Piura", tarifa("26.00", "48.00", "72.00", "105.00")),
+            Map.entry("Piura-Trujillo", tarifa("16.00", "26.00", "40.00", "60.00"))
     );
 
     private final EncomiendaRepository encomiendaRepository;
@@ -68,29 +50,42 @@ public class EncomiendaService {
         this.clienteRepository = clienteRepository;
     }
 
+    private static Map<String, BigDecimal> tarifa(String sobre, String pequeno, String mediano, String grande) {
+        return Map.of(
+                "sobre", new BigDecimal(sobre),
+                "pequeno", new BigDecimal(pequeno),
+                "mediano", new BigDecimal(mediano),
+                "grande", new BigDecimal(grande)
+        );
+    }
+
+    private static String routeKey(String a, String b) {
+        return a.compareTo(b) <= 0 ? (a + "-" + b) : (b + "-" + a);
+    }
+
     public BigDecimal calcularTarifaOficial(String agenciaOrigen, String ciudadDestino, String tipoPaquete) {
         String origen = validarAgencia(agenciaOrigen);
-        String destino = ciudadDestino == null ? "" : ciudadDestino.trim();
+        String destino = validarAgencia(ciudadDestino);
         String tipo = (tipoPaquete == null || tipoPaquete.isBlank()) ? "pequeno" : tipoPaquete.trim().toLowerCase();
 
         if (origen.equalsIgnoreCase(destino)) {
             return new BigDecimal("12.00");
         }
 
-        Map<String, BigDecimal> ruta = TARIFARIO.get(origen + "-" + destino);
+        Map<String, BigDecimal> ruta = TARIFARIO.get(routeKey(origen, destino));
         if (ruta == null) {
             throw new BusinessValidationException(
-                    "Ruta no disponible en el tarifario. Selecciona Ica, Lima o Arequipa como destino."
+                    "Ruta no disponible en el tarifario. Selecciona una ciudad válida de RutaSur."
             );
         }
 
-        BigDecimal tarifa = ruta.get(tipo);
-        if (tarifa == null) {
+        BigDecimal monto = ruta.get(tipo);
+        if (monto == null) {
             throw new BusinessValidationException(
                     "Tipo de paquete inválido. Usa: sobre, pequeno, mediano o grande."
             );
         }
-        return tarifa;
+        return monto;
     }
 
     @Transactional
@@ -133,10 +128,21 @@ public class EncomiendaService {
         return encomiendaRepository.findByRemitenteId(remitenteId);
     }
 
-    public EncomiendaRastreoResponse rastrearPorId(Integer id) {
-        return encomiendaRepository.findRastreoById(id)
+    public EncomiendaRastreoResponse rastrearPorCodigo(String codigo) {
+        String limpio = codigo == null ? "" : codigo.trim();
+        if (limpio.isEmpty()) {
+            throw new BusinessValidationException("Ingresa un código de seguimiento o número de orden");
+        }
+
+        return encomiendaRepository.findRastreoByCodigo(limpio)
+                .or(() -> {
+                    if (limpio.matches("^[0-9]+$")) {
+                        return encomiendaRepository.findRastreoById(Integer.valueOf(limpio));
+                    }
+                    return java.util.Optional.empty();
+                })
                 .orElseThrow(() -> new ResourceNotFoundException(
-                        "No se encontró ninguna encomienda con el código #" + id
+                        "No se encontró ninguna encomienda con el código '" + limpio + "'"
                 ));
     }
 
@@ -182,7 +188,7 @@ public class EncomiendaService {
     private String validarAgencia(String agenciaOrigen) {
         if (agenciaOrigen == null || !AGENCIAS_VALIDAS.contains(agenciaOrigen.trim())) {
             throw new BusinessValidationException(
-                    "La agencia de origen debe ser 'Ica', 'Lima' o 'Arequipa'"
+                    "La ciudad/agencia debe ser Ica, Lima, Arequipa, Cusco, Trujillo o Piura"
             );
         }
         return agenciaOrigen.trim();

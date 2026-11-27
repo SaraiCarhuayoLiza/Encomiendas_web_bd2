@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 
 public record Encomienda(
         Integer id,
+        String codigoSeguimiento,
         Integer remitenteId,
         String remitenteNombre,
         String destinatarioNombre,

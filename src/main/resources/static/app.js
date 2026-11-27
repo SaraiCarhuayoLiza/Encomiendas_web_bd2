@@ -76,8 +76,9 @@
 
     function getEstadoBadgeClass(estado) {
         if (estado === "Entregado") return "status-entregado";
+        if (estado === "En destino") return "status-destino";
         if (estado === "En tránsito") return "status-transito";
-        return "status-agencia";
+        return "status-origen";
     }
 
     function showToast(message, type = "success") {
@@ -272,11 +273,11 @@
     }
 
     // =========================================================================
-    // PÁGINA RASTREA: Buscador público con barra de progreso de 3 pasos
+    // PÁGINA RASTREA: Buscador público con barra de progreso de 4 pasos
     // =========================================================================
     function renderTrackingStepper(estado) {
-        const currentIdx = estado === "Entregado" ? 2 : estado === "En tránsito" ? 1 : 0;
-        const steps = ["En agencia", "En tránsito", "Entregado"];
+        const steps = ["En origen", "En tránsito", "En destino", "Entregado"];
+        const currentIdx = Math.max(0, steps.indexOf(estado));
         return `
             <div class="tracking-stepper">
                 ${steps
@@ -296,17 +297,17 @@
         event.preventDefault();
         const idInput = document.getElementById("rastreo-id");
         const box = document.getElementById("rastreo-resultado");
-        const id = idInput.value.trim();
-        if (!id) return;
+        const codigo = idInput.value.trim();
+        if (!codigo) return;
 
         try {
-            const res = await apiFetch(API.rastreo(id));
+            const res = await apiFetch(API.rastreo(codigo));
             box.classList.remove("hidden");
             box.innerHTML = `
                 ${renderTrackingStepper(res.estado)}
                 <dl>
-                    <dt>Código:</dt>
-                    <dd><strong>#${escapeHtml(res.id)}</strong></dd>
+                    <dt>Código seguimiento:</dt>
+                    <dd><strong>${escapeHtml(res.codigoSeguimiento || "#" + res.id)}</strong> <small>(Orden #${escapeHtml(res.id)})</small></dd>
                     <dt>Estado actual:</dt>
                     <dd><span class="badge ${getEstadoBadgeClass(res.estado)}">${escapeHtml(res.estado)}</span></dd>
                     <dt>Agencia origen:</dt>
@@ -328,14 +329,28 @@
     // =========================================================================
     // PÁGINA TARIFARIO (Simulador) Y PÁGINA CONTACTO
     // =========================================================================
+    // Clave canonica ordenada alfabeticamente (ciudadA-ciudadB) para las 6 agencias
     const TARIFAS = {
         "Ica-Lima": { sobre: 15, pequeno: 24, mediano: 38, grande: 55, tiempo: "12 a 24 horas" },
-        "Lima-Ica": { sobre: 15, pequeno: 24, mediano: 38, grande: 55, tiempo: "12 a 24 horas" },
-        "Ica-Arequipa": { sobre: 18, pequeno: 30, mediano: 46, grande: 68, tiempo: "24 horas" },
         "Arequipa-Ica": { sobre: 18, pequeno: 30, mediano: 46, grande: 68, tiempo: "24 horas" },
-        "Lima-Arequipa": { sobre: 20, pequeno: 35, mediano: 52, grande: 78, tiempo: "24 a 36 horas" },
-        "Arequipa-Lima": { sobre: 20, pequeno: 35, mediano: 52, grande: 78, tiempo: "24 a 36 horas" }
+        "Cusco-Ica": { sobre: 20, pequeno: 34, mediano: 50, grande: 74, tiempo: "24 a 36 horas" },
+        "Ica-Trujillo": { sobre: 20, pequeno: 34, mediano: 52, grande: 76, tiempo: "24 a 36 horas" },
+        "Ica-Piura": { sobre: 22, pequeno: 38, mediano: 58, grande: 86, tiempo: "36 a 48 horas" },
+        "Arequipa-Lima": { sobre: 20, pequeno: 35, mediano: 52, grande: 78, tiempo: "24 a 36 horas" },
+        "Cusco-Lima": { sobre: 22, pequeno: 36, mediano: 54, grande: 80, tiempo: "24 a 36 horas" },
+        "Lima-Trujillo": { sobre: 18, pequeno: 28, mediano: 44, grande: 64, tiempo: "12 a 24 horas" },
+        "Lima-Piura": { sobre: 20, pequeno: 34, mediano: 52, grande: 76, tiempo: "24 a 36 horas" },
+        "Arequipa-Cusco": { sobre: 16, pequeno: 26, mediano: 40, grande: 58, tiempo: "12 a 24 horas" },
+        "Arequipa-Trujillo": { sobre: 24, pequeno: 42, mediano: 64, grande: 94, tiempo: "36 a 48 horas" },
+        "Arequipa-Piura": { sobre: 26, pequeno: 46, mediano: 70, grande: 102, tiempo: "48 horas" },
+        "Cusco-Trujillo": { sobre: 24, pequeno: 44, mediano: 66, grande: 96, tiempo: "36 a 48 horas" },
+        "Cusco-Piura": { sobre: 26, pequeno: 48, mediano: 72, grande: 105, tiempo: "48 horas" },
+        "Piura-Trujillo": { sobre: 16, pequeno: 26, mediano: 40, grande: 60, tiempo: "12 a 24 horas" }
     };
+
+    function routeKey(a, b) {
+        return a <= b ? `${a}-${b}` : `${b}-${a}`;
+    }
 
     const TIPOS_ORDEN = ["sobre", "pequeno", "mediano", "grande"];
     let simTipoActual = "pequeno";
@@ -383,7 +398,7 @@
         if (origen === destino) {
             return { precio: 12, tiempo: "Entrega el mismo día (envío local)" };
         }
-        const ruta = TARIFAS[`${origen}-${destino}`] || TARIFAS["Ica-Lima"];
+        const ruta = TARIFAS[routeKey(origen, destino)] || TARIFAS["Ica-Lima"];
         return { precio: ruta[tipo] ?? 24, tiempo: `Tiempo referencial de llegada: ${ruta.tiempo}.` };
     }
 
@@ -482,7 +497,7 @@
                 body: JSON.stringify(payload)
             });
             showToast(
-                `Encomienda #${creada.id} registrada en el nodo ${creada.agenciaOrigen} · Costo oficial: S/ ${formatCurrency(creada.costoEnvio)}.`
+                `Encomienda ${creada.codigoSeguimiento || "#" + creada.id} registrada en ${creada.agenciaOrigen} · Costo: S/ ${formatCurrency(creada.costoEnvio)}.`
             );
             form.reset();
             actualizarTarifaFormularioEnvio();
@@ -504,7 +519,7 @@
                 .map(
                     (e) => `
                     <tr>
-                        <td><strong>#${escapeHtml(e.id)}</strong></td>
+                        <td><strong>${escapeHtml(e.codigoSeguimiento || "#" + e.id)}</strong></td>
                         <td>${escapeHtml(e.destinatarioNombre)}<br><small>DNI: ${escapeHtml(e.destinatarioDni)}</small></td>
                         <td>${escapeHtml(e.descripcionPaquete)}</td>
                         <td>${escapeHtml(e.agenciaOrigen)} → ${escapeHtml(e.ciudadDestino)}</td>
@@ -633,7 +648,7 @@
 
             tbody.innerHTML = encomiendas
                 .map((e) => {
-                    const estadoOptions = ["En agencia", "En tránsito", "Entregado"]
+                    const estadoOptions = ["En origen", "En tránsito", "En destino", "Entregado"]
                         .map(
                             (opt) =>
                                 `<option value="${opt}" ${e.estado === opt ? "selected" : ""}>${opt}</option>`
@@ -642,7 +657,7 @@
 
                     return `
                         <tr data-id="${escapeHtml(e.id)}" data-agencia="${escapeHtml(e.agenciaOrigen)}">
-                            <td>#${escapeHtml(e.id)}</td>
+                            <td><strong>${escapeHtml(e.codigoSeguimiento || "#" + e.id)}</strong><br><small>#${escapeHtml(e.id)}</small></td>
                             <td>${escapeHtml(e.remitenteNombre || "ID " + e.remitenteId)}</td>
                             <td>${escapeHtml(e.destinatarioNombre)}<br><small>DNI: ${escapeHtml(e.destinatarioDni)}</small></td>
                             <td>${escapeHtml(e.descripcionPaquete)}</td>
@@ -763,6 +778,9 @@
                 document.getElementById("count-h-ica").textContent = data.conteosPorNodo.ica ?? 0;
                 document.getElementById("count-h-lima").textContent = data.conteosPorNodo.lima ?? 0;
                 document.getElementById("count-h-arequipa").textContent = data.conteosPorNodo.arequipa ?? 0;
+                document.getElementById("count-h-cusco").textContent = data.conteosPorNodo.cusco ?? 0;
+                document.getElementById("count-h-trujillo").textContent = data.conteosPorNodo.trujillo ?? 0;
+                document.getElementById("count-h-piura").textContent = data.conteosPorNodo.piura ?? 0;
                 document.getElementById("count-h-reconstruida").textContent = data.conteosPorNodo.reconstruida ?? 0;
             }
 
@@ -778,7 +796,7 @@
                 .map(
                     (e) => `
                     <tr>
-                        <td>#${escapeHtml(e.id)}</td>
+                        <td><strong>${escapeHtml(e.codigoSeguimiento || "#" + e.id)}</strong><br><small>#${escapeHtml(e.id)}</small></td>
                         <td>${escapeHtml(e.remitenteId)}</td>
                         <td>${escapeHtml(e.destinatarioNombre)}</td>
                         <td>${escapeHtml(e.destinatarioDni)}</td>
