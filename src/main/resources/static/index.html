@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=17">
+    <link rel="stylesheet" href="styles.css?v=18">
 </head>
 <body>
     <!-- ====================================================================
@@ -163,7 +163,7 @@
                                 <rect x="370" y="144" width="52" height="6" rx="2" fill="#D5E2EE"/>
                             </g>
 
-                            <path d="M88 142H144C152 142 158 136 158 128V96C158 88 164 82 172 82H260C268 82 274 88 274 96V128C274 136 280 142 288 142H376"
+                            <path class="hero-route-path" d="M88 142H144C152 142 158 136 158 128V96C158 88 164 82 172 82H260C268 82 274 88 274 96V128C274 136 280 142 288 142H376"
                                   stroke="#FB8500" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 5"/>
                             <circle cx="88" cy="142" r="9" fill="#FFF7E0" stroke="#FFB703" stroke-width="2.5"/>
                             <circle cx="88" cy="142" r="4" fill="#FB8500"/>
@@ -178,9 +178,11 @@
                             </g>
 
                             <g transform="translate(360, 74)">
-                                <path d="M16 0C7.16 0 0 7.16 0 16C0 27.6 16 44 16 44C16 44 32 27.6 32 16C32 7.16 24.84 0 16 0Z" fill="#FB8500"/>
-                                <circle cx="16" cy="16" r="6.5" fill="#FFFFFF"/>
-                                <circle cx="16" cy="16" r="3" fill="#2EC4B6"/>
+                                <g class="hero-pin-float">
+                                    <path d="M16 0C7.16 0 0 7.16 0 16C0 27.6 16 44 16 44C16 44 32 27.6 32 16C32 7.16 24.84 0 16 0Z" fill="#FB8500"/>
+                                    <circle cx="16" cy="16" r="6.5" fill="#FFFFFF"/>
+                                    <circle cx="16" cy="16" r="3" fill="#2EC4B6"/>
+                                </g>
                             </g>
                             <circle cx="376" cy="142" r="9" fill="#E3F9F6" stroke="#2EC4B6" stroke-width="2.5"/>
                             <circle cx="376" cy="142" r="4" fill="#1D3557"/>
@@ -200,28 +202,47 @@
                             </g>
 
                             <g transform="translate(152, 160)">
-                                <rect x="0" y="6" width="186" height="86" rx="8" fill="url(#truckBody)"/>
-                                <rect x="0" y="6" width="186" height="14" rx="6" fill="#FB8500"/>
-                                <line x1="18" y1="45" x2="36" y2="45" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
-                                <line x1="24" y1="53" x2="38" y2="53" stroke="#FFD34E" stroke-width="2.5" stroke-linecap="round"/>
-                                <line x1="20" y1="61" x2="34" y2="61" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
-                                <text x="45" y="59" fill="#FFFFFF" font-family="Poppins, sans-serif" font-weight="800" font-size="22" letter-spacing="1">RUTASUR</text>
-                                <text x="46" y="74" fill="#FFF7E0" font-family="Poppins, sans-serif" font-weight="500" font-size="9.5" letter-spacing="2">EXPRESS</text>
+                                <g class="hero-truck-move">
+                                    <!-- Estelas de velocidad detrás del camión -->
+                                    <g class="hero-wind-lines">
+                                        <line x1="-22" y1="30" x2="-6" y2="30" stroke="#FFB703" stroke-width="3" stroke-linecap="round"/>
+                                        <line x1="-30" y1="44" x2="-8" y2="44" stroke="#2EC4B6" stroke-width="2.6" stroke-linecap="round"/>
+                                        <line x1="-18" y1="58" x2="-5" y2="58" stroke="#FFD34E" stroke-width="2.4" stroke-linecap="round"/>
+                                    </g>
 
-                                <path d="M188 26H236C244 26 250 31 254 38L269 62C273 67 275 73 275 80V92H188V26Z" fill="#FFB703"/>
-                                <path d="M196 34H234C239 34 243 37 246 41L258 60H196V34Z" fill="#2EC4B6"/>
-                                <path d="M206 34H224L214 60H198L206 34Z" fill="#FFFFFF" opacity="0.28"/>
-                                <rect x="256" y="72" width="16" height="7" rx="3" fill="#FFD34E"/>
-                                <rect x="242" y="83" width="35" height="9" rx="3" fill="#1D3557"/>
-                                <rect x="184" y="86" width="60" height="6" fill="#FB8500"/>
+                                    <g class="hero-truck-chassis">
+                                        <rect x="0" y="6" width="186" height="86" rx="8" fill="url(#truckBody)"/>
+                                        <rect x="0" y="6" width="186" height="14" rx="6" fill="#FB8500"/>
+                                        <line x1="18" y1="40" x2="36" y2="40" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+                                        <line x1="24" y1="48" x2="38" y2="48" stroke="#FFD34E" stroke-width="2.5" stroke-linecap="round"/>
+                                        <line x1="20" y1="56" x2="34" y2="56" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
+                                        <text x="45" y="52" fill="#FFFFFF" font-family="Poppins, sans-serif" font-weight="800" font-size="22" letter-spacing="1">RUTASUR</text>
+                                        <text x="46" y="66" fill="#FFF7E0" font-family="Poppins, sans-serif" font-weight="600" font-size="9.5" letter-spacing="2">EXPRESS</text>
 
-                                <circle cx="48" cy="92" r="20" fill="#1D3557"/>
-                                <circle cx="48" cy="92" r="10.5" fill="#E6EEF5"/>
-                                <circle cx="48" cy="92" r="4.5" fill="#1D3557"/>
+                                        <path d="M188 26H236C244 26 250 31 254 38L269 62C273 67 275 73 275 80V92H188V26Z" fill="#FFB703"/>
+                                        <path d="M196 34H234C239 34 243 37 246 41L258 60H196V34Z" fill="#2EC4B6"/>
+                                        <path d="M206 34H224L214 60H198L206 34Z" fill="#FFFFFF" opacity="0.28"/>
+                                        <rect x="256" y="72" width="16" height="7" rx="3" fill="#FFD34E"/>
+                                        <rect x="242" y="83" width="35" height="9" rx="3" fill="#1D3557"/>
+                                        <rect x="184" y="86" width="60" height="6" fill="#FB8500"/>
+                                    </g>
 
-                                <circle cx="222" cy="92" r="20" fill="#1D3557"/>
-                                <circle cx="222" cy="92" r="10.5" fill="#E6EEF5"/>
-                                <circle cx="222" cy="92" r="4.5" fill="#1D3557"/>
+                                    <g class="hero-wheel">
+                                        <circle cx="48" cy="92" r="20" fill="#1D3557"/>
+                                        <circle cx="48" cy="92" r="10.5" fill="#E6EEF5"/>
+                                        <line x1="48" y1="81.5" x2="48" y2="102.5" stroke="#94A3B8" stroke-width="2"/>
+                                        <line x1="37.5" y1="92" x2="58.5" y2="92" stroke="#94A3B8" stroke-width="2"/>
+                                        <circle cx="48" cy="92" r="4.5" fill="#1D3557"/>
+                                    </g>
+
+                                    <g class="hero-wheel">
+                                        <circle cx="222" cy="92" r="20" fill="#1D3557"/>
+                                        <circle cx="222" cy="92" r="10.5" fill="#E6EEF5"/>
+                                        <line x1="222" y1="81.5" x2="222" y2="102.5" stroke="#94A3B8" stroke-width="2"/>
+                                        <line x1="211.5" y1="92" x2="232.5" y2="92" stroke="#94A3B8" stroke-width="2"/>
+                                        <circle cx="222" cy="92" r="4.5" fill="#1D3557"/>
+                                    </g>
+                                </g>
                             </g>
 
                             <rect x="24" y="264" width="440" height="4" rx="2" fill="#1D3557" opacity="0.16"/>
@@ -240,13 +261,6 @@
                     <path d="M0,45 C80,5 155,78 250,48 C345,18 420,90 520,90 L0,90 Z" fill="#FFD34E" opacity="0.88"/>
                     <path d="M0,65 C100,20 190,85 310,55 C390,35 450,80 510,90 L0,90 Z" fill="#FFB703" opacity="0.45"/>
                 </svg>
-
-                <div class="hero-dots" aria-hidden="true">
-                    <span class="active"></span>
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
             </div>
 
             <!-- Bloques de acceso rápido de la Landing Page -->
