@@ -1302,8 +1302,8 @@
                         </div>
                         <div class="form-row-three">
                             <div class="form-group">
-                                <label for="edit-cli-telefono">Teléfono</label>
-                                <input type="text" id="edit-cli-telefono" maxlength="20" required>
+                                <label for="edit-cli-telefono">Celular (9 dígitos)</label>
+                                <input type="tel" id="edit-cli-telefono" inputmode="numeric" pattern="[0-9]{9}" minlength="9" maxlength="9" title="Ingresa exactamente 9 dígitos numéricos" required>
                             </div>
                             <div class="form-group">
                                 <label for="edit-cli-email">Email</label>
@@ -1494,8 +1494,8 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="reg-telefono">Teléfono</label>
-                        <input type="text" id="reg-telefono" name="telefono" maxlength="20" required placeholder="987654321">
+                        <label for="reg-telefono">Celular (9 dígitos)</label>
+                        <input type="tel" id="reg-telefono" name="telefono" inputmode="numeric" pattern="[0-9]{9}" minlength="9" maxlength="9" title="Ingresa exactamente 9 dígitos numéricos" required placeholder="987654321">
                     </div>
                     <div class="form-group">
                         <label for="reg-email">Correo electrónico</label>
@@ -1593,6 +1593,6 @@
         </div>
     </footer>
 
-    <script src="app.js?v=15"></script>
+    <script src="app.js?v=19"></script>
 </body>
 </html>

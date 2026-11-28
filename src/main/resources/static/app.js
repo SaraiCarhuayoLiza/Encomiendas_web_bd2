@@ -228,6 +228,11 @@
             password: form.password.value
         };
 
+        if (!/^[0-9]{9}$/.test(payload.telefono)) {
+            showToast("El número de celular debe tener exactamente 9 dígitos numéricos.", "error");
+            return;
+        }
+
         try {
             const sesion = await apiFetch(API.authRegistro, {
                 method: "POST",
@@ -237,7 +242,7 @@
             form.reset();
             closeAllModals();
             applyRoleUI();
-            showToast(`¡Bienvenido, ${sesion.nombre}! Tu cuenta fue creada en clientes_publico y clientes_sensible.`);
+            showToast(`¡Bienvenido, ${sesion.nombre}! Tu cuenta fue creada correctamente.`);
             navigateTo(isAdmin() ? "vista-admin" : "vista-cliente");
         } catch (err) {
             showToast(err.message, "error");
@@ -999,6 +1004,16 @@
         document.getElementById("form-registro-cliente").addEventListener("submit", handleRegistroCliente);
         document.getElementById("form-login").addEventListener("submit", handleLogin);
         document.getElementById("form-rastreo").addEventListener("submit", handleRastreo);
+
+        // Limitar campos de celular a solo 9 dígitos numéricos en tiempo real
+        ["reg-telefono", "edit-cli-telefono"].forEach((id) => {
+            const input = document.getElementById(id);
+            if (input) {
+                input.addEventListener("input", () => {
+                    input.value = input.value.replace(/\D/g, "").slice(0, 9);
+                });
+            }
+        });
 
         // Panel Cliente
         document.getElementById("form-crear-encomienda").addEventListener("submit", handleCrearEncomienda);

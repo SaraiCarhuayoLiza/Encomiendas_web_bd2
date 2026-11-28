@@ -18,8 +18,8 @@ public record ClienteRequest(
         @Pattern(regexp = "^[0-9]{8}$", message = "El DNI debe tener exactamente 8 dígitos numéricos")
         String dni,
 
-        @NotBlank(message = "El teléfono es obligatorio")
-        @Size(max = 20, message = "El teléfono no debe exceder 20 caracteres")
+        @NotBlank(message = "El número de celular es obligatorio")
+        @Pattern(regexp = "^[0-9]{9}$", message = "El número de celular debe tener exactamente 9 dígitos numéricos")
         String telefono,
 
         @NotBlank(message = "El email es obligatorio")
